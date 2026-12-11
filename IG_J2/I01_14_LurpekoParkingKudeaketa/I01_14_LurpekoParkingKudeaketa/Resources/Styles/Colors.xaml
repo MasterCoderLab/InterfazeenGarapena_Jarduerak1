@@ -3,21 +3,21 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!-- Aparkalekuaren kolore nagusiak, botoiak eta nabigazioa bateratzeko. -->
+    <!-- Kolore nagusiek botoien, esteken eta nabigazioaren itxura bateratzen dute.
+         Gako zaharrak mantentzen dira lehendik dauden erreferentziak ez apurtzeko. -->
     <Color x:Key="Primary">#1F5586</Color>
     <Color x:Key="PrimaryDark">#A7C7E5</Color>
     <Color x:Key="PrimaryDarkText">#15263C</Color>
     <Color x:Key="Secondary">#E3EFF9</Color>
     <Color x:Key="SecondaryDarkText">#A7C7E5</Color>
     <Color x:Key="Tertiary">#153F66</Color>
-
     <Color x:Key="White">White</Color>
     <Color x:Key="Black">Black</Color>
-    <!-- Gakoaren izena mantentzen da lehendik dauden estiloak ez apurtzeko. -->
     <Color x:Key="Magenta">#1F5586</Color>
     <Color x:Key="MidnightBlue">#190649</Color>
     <Color x:Key="OffBlack">#1f1f1f</Color>
 
+    <!-- Gris-eskala kontrolen egoera desgaituetan eta bestelako estiloetan erabiltzen da. -->
     <Color x:Key="Gray100">#E1E1E1</Color>
     <Color x:Key="Gray200">#C8C8C8</Color>
     <Color x:Key="Gray300">#ACACAC</Color>
@@ -27,12 +27,55 @@
     <Color x:Key="Gray900">#212121</Color>
     <Color x:Key="Gray950">#141414</Color>
 
+    <!-- Pantailen, fitxen, taulen eta testuen kolore semantikoak.
+         Estiloetan AppThemeBinding erabiliko da gaiaren arabera kolorea hautatzeko. -->
+    <Color x:Key="AtzekoPlanoArgia">#EDF2F7</Color>
+    <Color x:Key="AtzekoPlanoIluna">#111827</Color>
+    <Color x:Key="FitxaArgia">#FFFFFF</Color>
+    <Color x:Key="FitxaIluna">#1F2937</Color>
+    <Color x:Key="EremuArgia">#F5F7FA</Color>
+    <Color x:Key="EremuIluna">#293548</Color>
+    <Color x:Key="ErtzArgia">#D3DFEA</Color>
+    <Color x:Key="ErtzIluna">#475569</Color>
+    <Color x:Key="TestuNagusiArgia">#203549</Color>
+    <Color x:Key="TestuNagusiIluna">#F1F5F9</Color>
+    <Color x:Key="TestuOsagarriArgia">#526579</Color>
+    <Color x:Key="TestuOsagarriIluna">#B9C9DB</Color>
+    <Color x:Key="TaulaGoiburuArgia">#E3EBF3</Color>
+    <Color x:Key="TaulaGoiburuIluna">#334155</Color>
+    <Color x:Key="HautaketaArgia">#DCEAFB</Color>
+    <Color x:Key="HautaketaIluna">#304D70</Color>
+
+    <!-- Plaza-egoera bakoitzak testuaren eta atzeko planoaren koloreak ditu.
+         Koloreaz gain, egoeraren izena ere erakutsiko da taula eta fitxetan. -->
+    <Color x:Key="LibreTestua">#217744</Color>
+    <Color x:Key="LibreAtzekoa">#E7F5EB</Color>
+    <Color x:Key="OkupatutaTestua">#B53C3C</Color>
+    <Color x:Key="OkupatutaAtzekoa">#FBE9E9</Color>
+    <Color x:Key="ErreserbatutaTestua">#805C08</Color>
+    <Color x:Key="ErreserbatutaAtzekoa">#FFF4D8</Color>
+    <Color x:Key="MantentzeLanetanTestua">#684698</Color>
+    <Color x:Key="MantentzeLanetanAtzekoa">#EEEAF6</Color>
+    <Color x:Key="LibreTestuIluna">#A6E5B8</Color>
+    <Color x:Key="LibreAtzekoIluna">#183D2B</Color>
+    <Color x:Key="OkupatutaTestuIluna">#FFC0C0</Color>
+    <Color x:Key="OkupatutaAtzekoIluna">#50282C</Color>
+    <Color x:Key="ErreserbatutaTestuIluna">#F9DB91</Color>
+    <Color x:Key="ErreserbatutaAtzekoIluna">#493B1E</Color>
+    <Color x:Key="MantentzeLanetanTestuIluna">#DDCBFA</Color>
+    <Color x:Key="MantentzeLanetanAtzekoIluna">#3E3058</Color>
+
+    <!-- Ekintza motak koloreen bidez bereizten dira, botoiaren testua mantenduz. -->
+    <Color x:Key="BaieztapenKolorea">#19835E</Color>
+    <Color x:Key="EzabaketaKolorea">#B53C3C</Color>
+    <Color x:Key="MantentzeKolorea">#72539C</Color>
+
+    <!-- SolidColorBrush baliabideak ertzetan eta pintzelak eskatzen dituzten kontroletan erabiltzen dira. -->
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
     <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
     <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>
     <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}"/>
     <SolidColorBrush x:Key="BlackBrush" Color="{StaticResource Black}"/>
-
     <SolidColorBrush x:Key="Gray100Brush" Color="{StaticResource Gray100}"/>
     <SolidColorBrush x:Key="Gray200Brush" Color="{StaticResource Gray200}"/>
     <SolidColorBrush x:Key="Gray300Brush" Color="{StaticResource Gray300}"/>
@@ -41,4 +84,6 @@
     <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
     <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
     <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
+    <SolidColorBrush x:Key="ErtzArgikoPintzela" Color="{StaticResource ErtzArgia}"/>
+    <SolidColorBrush x:Key="ErtzIlunekoPintzela" Color="{StaticResource ErtzIluna}"/>
 </ResourceDictionary>

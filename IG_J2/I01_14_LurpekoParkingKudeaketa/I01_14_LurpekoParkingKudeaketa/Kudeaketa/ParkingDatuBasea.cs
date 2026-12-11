@@ -10,6 +10,7 @@ namespace I01_14_LurpekoParkingKudeaketa.Kudeaketa;
 /// </summary>
 public class ParkingDatuBasea
 {
+    /// <summary>Aparkalekuko SQLite konexioa.</summary>
     private readonly SQLiteConnection _db;
 
     /// <summary>
@@ -19,15 +20,66 @@ public class ParkingDatuBasea
     {
         string bidea = Path.Combine(FileSystem.AppDataDirectory, "parking.db3");
         _db = new SQLiteConnection(bidea);
-        _db.CreateTable<BezeroErregistroa>();
-        _db.CreateTable<IbilgailuErregistroa>();
-        _db.CreateTable<PlazaErregistroa>();
-        _db.CreateTable<AparkatzeErregistroa>();
-        _db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_ibilgailu_aktiboa " +
-            "ON Aparkatzeak (Matrikula) WHERE IrteeraData IS NULL");
-        _db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_plaza_aktiboa " +
-            "ON Aparkatzeak (PlazaZenbakia) WHERE IrteeraData IS NULL");
+        // Kanpo-gakoak konexio bakoitzean aktibatzen dira.
+        _db.Execute("PRAGMA foreign_keys = ON");
+        EskemaSortu();
         HasierakoDatuakGehitu();
+    }
+
+    /// <summary>SQLite taulak, kanpo-gakoak eta osotasun-murrizketak sortzen ditu.</summary>
+    private void EskemaSortu()
+    {
+        _db.RunInTransaction(() =>
+        {
+            _db.Execute("""
+                CREATE TABLE IF NOT EXISTS Bezeroak (
+                    Nan TEXT NOT NULL PRIMARY KEY, Izena TEXT NOT NULL,
+                    Abizenak TEXT NOT NULL, Telefonoa TEXT NOT NULL, Emaila TEXT NOT NULL,
+                    Ezabatuta INTEGER NOT NULL DEFAULT 0 CHECK (Ezabatuta IN (0, 1)))
+                """);
+            _db.Execute("""
+                CREATE TABLE IF NOT EXISTS Ibilgailuak (
+                    Matrikula TEXT NOT NULL PRIMARY KEY, Marka TEXT NOT NULL,
+                    Modeloa TEXT NOT NULL, Kolorea TEXT NOT NULL, JabeNan TEXT NOT NULL,
+                    Mota INTEGER NOT NULL, ElektrikoaDa INTEGER NOT NULL CHECK (ElektrikoaDa IN (0, 1)),
+                    Ezabatuta INTEGER NOT NULL DEFAULT 0 CHECK (Ezabatuta IN (0, 1)),
+                    FOREIGN KEY (JabeNan) REFERENCES Bezeroak(Nan) ON DELETE RESTRICT ON UPDATE RESTRICT)
+                """);
+            _db.Execute("""
+                CREATE TABLE IF NOT EXISTS Plazak (
+                    Zenbakia TEXT NOT NULL PRIMARY KEY, Solairua INTEGER NOT NULL,
+                    Mota INTEGER NOT NULL, Egoera INTEGER NOT NULL,
+                    Ezabatuta INTEGER NOT NULL DEFAULT 0 CHECK (Ezabatuta IN (0, 1)))
+                """);
+            // Datak ticks gisa eta ordainketak zentimotan gordetzen dira.
+            _db.Execute("""
+                CREATE TABLE IF NOT EXISTS Aparkatzeak (
+                    Id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                    Matrikula TEXT NOT NULL, PlazaZenbakia TEXT NOT NULL, SarreraData BIGINT NOT NULL,
+                    IrteeraData BIGINT, OrdaindutakoZentimoak INTEGER,
+                    FOREIGN KEY (Matrikula) REFERENCES Ibilgailuak(Matrikula) ON DELETE RESTRICT ON UPDATE RESTRICT,
+                    FOREIGN KEY (PlazaZenbakia) REFERENCES Plazak(Zenbakia) ON DELETE RESTRICT ON UPDATE RESTRICT,
+                    CHECK ((IrteeraData IS NULL AND OrdaindutakoZentimoak IS NULL)
+                        OR (IrteeraData IS NOT NULL AND OrdaindutakoZentimoak IS NOT NULL
+                            AND IrteeraData >= SarreraData AND OrdaindutakoZentimoak >= 0)))
+                """);
+
+            // Ibilgailu eta plaza bakoitzak gehienez aparkatze aktibo bat izan dezake.
+            _db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_ibilgailu_aktiboa " +
+                "ON Aparkatzeak (Matrikula) WHERE IrteeraData IS NULL");
+            _db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_plaza_aktiboa " +
+                "ON Aparkatzeak (PlazaZenbakia) WHERE IrteeraData IS NULL");
+
+            // Eskema zaharra ez da automatikoki ezabatzen edo migratzen.
+            if (_db.ExecuteScalar<int>("PRAGMA foreign_keys") != 1
+                || _db.ExecuteScalar<int>("SELECT COUNT(*) FROM pragma_foreign_key_list('Ibilgailuak') " +
+                    "WHERE [table]='Bezeroak' AND [from]='JabeNan' AND [to]='Nan'") != 1
+                || _db.ExecuteScalar<int>("SELECT COUNT(*) FROM pragma_foreign_key_list('Aparkatzeak') " +
+                    "WHERE ([table]='Ibilgailuak' AND [from]='Matrikula' AND [to]='Matrikula') " +
+                    "OR ([table]='Plazak' AND [from]='PlazaZenbakia' AND [to]='Zenbakia')") != 2
+                || _db.ExecuteScalar<int>("SELECT COUNT(*) FROM pragma_foreign_key_check") != 0)
+                throw new InvalidOperationException("Datu-basearen eskema edo kanpo-gakoak ez dira zuzenak.");
+        });
     }
 
     /// <summary>
@@ -35,11 +87,13 @@ public class ParkingDatuBasea
     /// </summary>
     private void HasierakoDatuakGehitu()
     {
+        // Baja logikoak ere zenbatzen dira; datuak ez dira berriro sortzen.
         if (_db.Table<BezeroErregistroa>().Count() > 0)
         {
             return;
         }
 
+        // Lau taulak batera betetzen dira, erregistro osatugabeak saihesteko.
         var adibideak = new DatuBiltegia();
         _db.RunInTransaction(() =>
         {
@@ -91,9 +145,11 @@ public class ParkingDatuBasea
     /// <summary>
     /// Bezeroak irakurri eta izenaren arabera ordenatzen ditu.
     /// </summary>
+    /// <param name="ezabatuakEre">Egia bada, baja emandako bezeroak ere hartzen ditu.</param>
     /// <returns>Bezeroen zerrenda.</returns>
-    public List<Bezeroa> BezeroakLortu() => _db.Table<BezeroErregistroa>()
+    public List<Bezeroa> BezeroakLortu(bool ezabatuakEre = false) => _db.Table<BezeroErregistroa>()
         .ToList()
+        .Where(b => ezabatuakEre || !b.Ezabatuta)
         .OrderBy(b => b.Izena)
         .Select(b => new Bezeroa(b.Nan, b.Izena, b.Abizenak, b.Telefonoa, b.Emaila))
         .ToList();
@@ -101,11 +157,14 @@ public class ParkingDatuBasea
     /// <summary>
     /// Ibilgailuak irakurri eta bakoitza dagokion bezeroarekin lotzen du.
     /// </summary>
+    /// <param name="ezabatuakEre">Egia bada, baja emandako ibilgailuak ere hartzen ditu.</param>
     /// <returns>Matrikularen arabera ordenatutako ibilgailuak.</returns>
-    public List<Ibilgailua> IbilgailuakLortu()
+    public List<Ibilgailua> IbilgailuakLortu(bool ezabatuakEre = false)
     {
-        var bezeroak = BezeroakLortu().ToDictionary(b => b.Nan);
+        // Historikorako baja emandako jabeak ere berreskuratzen ditu.
+        var bezeroak = BezeroakLortu(ezabatuakEre).ToDictionary(b => b.Nan);
         return _db.Table<IbilgailuErregistroa>().ToList()
+            .Where(i => ezabatuakEre || !i.Ezabatuta)
             .OrderBy(i => i.Matrikula)
             .Select(i => new Ibilgailua(i.Matrikula, i.Marka, i.Modeloa,
                 i.Kolorea, bezeroak[i.JabeNan], (IbilgailuMota)i.Mota, i.ElektrikoaDa))
@@ -120,6 +179,7 @@ public class ParkingDatuBasea
     public List<Plaza> PlazakLortu(bool ezabatuakEre = false)
     {
         var ibilgailuak = IbilgailuakLortu().ToDictionary(i => i.Matrikula);
+        // Irteera-datarik gabeko erregistroek uneko okupazioa adierazten dute.
         var okupazioak = _db.Table<AparkatzeErregistroa>().ToList()
             .Where(a => a.IrteeraData is null)
             .ToDictionary(a => a.PlazaZenbakia, a => a.Matrikula);
@@ -140,7 +200,8 @@ public class ParkingDatuBasea
     /// <returns>Aparkatze aktiboen eta amaitutakoen zerrenda.</returns>
     public List<Aparkatzea> AparkatzeakLortu()
     {
-        var ibilgailuak = IbilgailuakLortu().ToDictionary(i => i.Matrikula);
+        // Historikoak baja emandako ibilgailuen eta plazen erreferentziak behar ditu.
+        var ibilgailuak = IbilgailuakLortu(true).ToDictionary(i => i.Matrikula);
         var plazak = PlazakLortu(true).ToDictionary(p => p.Zenbakia);
         return _db.Table<AparkatzeErregistroa>().ToList()
             .Select(a => new Aparkatzea(ibilgailuak[a.Matrikula],
@@ -170,6 +231,11 @@ public class ParkingDatuBasea
     {
         _db.RunInTransaction(() =>
         {
+            // Baja emandako edo jaberik gabeko ibilgailuak ezin dira sartu.
+            var ibilgailua = IbilgailuAktiboaLortu(matrikula);
+            BezeroAktiboaLortu(ibilgailua.JabeNan);
+
+            // Transakzio barruan okupazioa berriro egiaztatzen du.
             if (AparkatzeAktiboaLortu(matrikula) is not null)
                 throw new InvalidOperationException("Ibilgailuak dagoeneko aparkatze aktiboa dauka.");
 
@@ -204,6 +270,7 @@ public class ParkingDatuBasea
             if (data < aktiboa.SarreraData)
                 throw new InvalidOperationException("Irteera-data ezin da sarrera baino lehenagokoa izan.");
 
+            // Ordainketa zentimotan gordetzen da, eta plaza transakzio berean askatzen da.
             aktiboa.IrteeraData = data;
             aktiboa.OrdaindutakoZentimoak = (int)Math.Round(zenbatekoa * 100m);
             _db.Update(aktiboa);
@@ -246,6 +313,7 @@ public class ParkingDatuBasea
     {
         var plaza = _db.Find<PlazaErregistroa>(zenbakia)
             ?? throw new InvalidOperationException("Plaza ez da aurkitu.");
+        // Okupazioa sarrera eta irteeren bidez soilik alda daiteke.
         if (plaza.Ezabatuta)
             throw new InvalidOperationException("Ezabatutako plaza ezin da aldatu.");
         if (plaza.Egoera == (int)PlazaEgoera.Okupatuta
@@ -271,9 +339,164 @@ public class ParkingDatuBasea
             ?? throw new InvalidOperationException("Plaza ez da aurkitu.");
         if (plaza.Egoera == (int)PlazaEgoera.Okupatuta)
             throw new InvalidOperationException("Okupatutako plaza ezin da ezabatu.");
+        // Errenkada mantentzen da historikoaren erreferentziak ez galtzeko.
         plaza.Ezabatuta = true;
         _db.Update(plaza);
     }
+    /// <summary>Bezero aktibo baten erregistroa lortzen du.</summary>
+    /// <param name="nan">Bezeroaren NANa.</param>
+    /// <returns>Bezeroaren erregistroa.</returns>
+    /// <exception cref="InvalidOperationException">Bezeroa ez badago edo baja emanda badago.</exception>
+    private BezeroErregistroa BezeroAktiboaLortu(string nan)
+    {
+        var bezeroa = _db.Find<BezeroErregistroa>(nan);
+        return bezeroa is not null && !bezeroa.Ezabatuta ? bezeroa
+            : throw new InvalidOperationException("Bezero aktiboa ez da aurkitu.");
+    }
+
+    /// <summary>Ibilgailu aktibo baten erregistroa lortzen du.</summary>
+    /// <param name="matrikula">Ibilgailuaren matrikula.</param>
+    /// <returns>Ibilgailuaren erregistroa.</returns>
+    /// <exception cref="InvalidOperationException">Ibilgailua ez badago edo baja emanda badago.</exception>
+    private IbilgailuErregistroa IbilgailuAktiboaLortu(string matrikula)
+    {
+        var ibilgailua = _db.Find<IbilgailuErregistroa>(matrikula);
+        return ibilgailua is not null && !ibilgailua.Ezabatuta ? ibilgailua
+            : throw new InvalidOperationException("Ibilgailu aktiboa ez da aurkitu.");
+    }
+
+    /// <summary>Ibilgailu berriaren errenkada gordetzen du.</summary>
+    /// <param name="ibilgailua">Gorde beharreko ibilgailua.</param>
+    /// <exception cref="InvalidOperationException">Matrikula lehendik badago edo jabea aktiboa ez bada.</exception>
+    private void IbilgailuaTxertatu(Ibilgailua ibilgailua)
+    {
+        // Baja emandako matrikulak ere ez dira berrerabiltzen, historikoa gordetzeko.
+        if (_db.Find<IbilgailuErregistroa>(ibilgailua.Matrikula) is not null)
+            throw new InvalidOperationException("Matrikula dagoeneko erregistratuta dago.");
+        BezeroAktiboaLortu(ibilgailua.Jabea.Nan);
+        _db.Insert(new IbilgailuErregistroa
+        {
+            Matrikula = ibilgailua.Matrikula, Marka = ibilgailua.Marka,
+            Modeloa = ibilgailua.Modeloa, Kolorea = ibilgailua.Kolorea,
+            JabeNan = ibilgailua.Jabea.Nan, Mota = (int)ibilgailua.Mota,
+            ElektrikoaDa = ibilgailua.ElektrikoaDa
+        });
+    }
+
+    /// <summary>Bezero berria eta lehen ibilgailua batera gordetzen ditu.</summary>
+    /// <param name="ibilgailua">Ibilgailua eta haren jabe berria.</param>
+    /// <exception cref="InvalidOperationException">NANa edo matrikula lehendik erregistratuta badago.</exception>
+    public void BezeroaEtaIbilgailuaGehitu(Ibilgailua ibilgailua)
+    {
+        var b = ibilgailua.Jabea;
+        // Bigarren txertaketak huts egiten badu, bezeroaren alta ere desegiten da.
+        _db.RunInTransaction(() =>
+        {
+            if (_db.Find<BezeroErregistroa>(b.Nan) is not null)
+                throw new InvalidOperationException("NANa dagoeneko erregistratuta dago.");
+            _db.Insert(new BezeroErregistroa
+            {
+                Nan = b.Nan, Izena = b.Izena, Abizenak = b.Abizenak,
+                Telefonoa = b.Telefonoa, Emaila = b.Emaila
+            });
+            IbilgailuaTxertatu(ibilgailua);
+        });
+    }
+
+    /// <summary>Lehendik dagoen bezero bati beste ibilgailu bat gehitzen dio.</summary>
+    /// <param name="ibilgailua">Ibilgailua eta haren jabea.</param>
+    /// <exception cref="InvalidOperationException">Matrikula edo jabea baliogabea bada.</exception>
+    public void IbilgailuaGehitu(Ibilgailua ibilgailua) =>
+        _db.RunInTransaction(() => IbilgailuaTxertatu(ibilgailua));
+
+    /// <summary>Bezeroaren datuak eguneratzen ditu, NANa aldatu gabe.</summary>
+    /// <param name="bezeroa">Bezeroaren datu berriak.</param>
+    public void BezeroaAldatu(Bezeroa bezeroa)
+    {
+        var b = BezeroAktiboaLortu(bezeroa.Nan);
+        b.Izena = bezeroa.Izena;
+        b.Abizenak = bezeroa.Abizenak;
+        b.Telefonoa = bezeroa.Telefonoa;
+        b.Emaila = bezeroa.Emaila;
+        _db.Update(b);
+    }
+
+    /// <summary>Ibilgailuaren ezaugarriak eguneratzen ditu, matrikula eta jabea aldatu gabe.</summary>
+    /// <param name="ibilgailua">Ibilgailuaren datu berriak.</param>
+    /// <exception cref="InvalidOperationException">Jabea aldatu bada edo aparkatutako ibilgailuaren bateragarritasuna aldatu nahi bada.</exception>
+    public void IbilgailuaAldatu(Ibilgailua ibilgailua)
+    {
+        var i = IbilgailuAktiboaLortu(ibilgailua.Matrikula);
+        if (i.JabeNan != ibilgailua.Jabea.Nan)
+            throw new InvalidOperationException("Ibilgailuaren jabea ezin da aldatu.");
+
+        // Aparkatuta dagoen bitartean plaza-bateragarritasuna ez da aldatzen.
+        if (AparkatzeAktiboaLortu(i.Matrikula) is not null
+            && (i.Mota != (int)ibilgailua.Mota || i.ElektrikoaDa != ibilgailua.ElektrikoaDa))
+            throw new InvalidOperationException("Aparkatutako ibilgailuaren mota ezin da aldatu.");
+        i.Marka = ibilgailua.Marka;
+        i.Modeloa = ibilgailua.Modeloa;
+        i.Kolorea = ibilgailua.Kolorea;
+        i.Mota = (int)ibilgailua.Mota;
+        i.ElektrikoaDa = ibilgailua.ElektrikoaDa;
+        _db.Update(i);
+    }
+
+    /// <summary>Bezeroaren eta ibilgailuaren aldaketak transakzio berean gordetzen ditu.</summary>
+    /// <param name="ibilgailua">Ibilgailuaren eta jabearen datu berriak.</param>
+    public void BezeroaEtaIbilgailuaAldatu(Ibilgailua ibilgailua)
+    {
+        // Ibilgailuaren aldaketak huts egiten badu, bezeroaren aldaketak ere desegiten dira.
+        _db.RunInTransaction(() =>
+        {
+            BezeroaAldatu(ibilgailua.Jabea);
+            IbilgailuaAldatu(ibilgailua);
+        });
+    }
+
+    /// <summary>Ibilgailu bati baja logikoa ematen dio.</summary>
+    /// <param name="matrikula">Ibilgailuaren matrikula.</param>
+    /// <exception cref="InvalidOperationException">Ibilgailua aparkatuta badago edo jabearen azken ibilgailua bada.</exception>
+    public void IbilgailuaEzabatu(string matrikula)
+    {
+        _db.RunInTransaction(() =>
+        {
+            var i = IbilgailuAktiboaLortu(matrikula);
+            if (AparkatzeAktiboaLortu(matrikula) is not null)
+                throw new InvalidOperationException("Aparkatutako ibilgailua ezin da ezabatu.");
+
+            // Bezero aktiboak gutxienez ibilgailu aktibo bat izan behar du.
+            if (_db.Table<IbilgailuErregistroa>().Where(v => v.JabeNan == i.JabeNan && v.Ezabatuta == false).Count() <= 1)
+                throw new InvalidOperationException("Azken ibilgailua da. Bezeroari baja eman behar zaio.");
+            i.Ezabatuta = true;
+            _db.Update(i);
+        });
+    }
+
+    /// <summary>Bezeroari eta haren ibilgailuei baja logikoa ematen die.</summary>
+    /// <param name="nan">Bezeroaren NANa.</param>
+    /// <exception cref="InvalidOperationException">Bezeroaren ibilgailuren bat aparkatuta badago.</exception>
+    public void BezeroaEzabatu(string nan)
+    {
+        _db.RunInTransaction(() =>
+        {
+            var b = BezeroAktiboaLortu(nan);
+            var ibilgailuak = _db.Table<IbilgailuErregistroa>()
+                .Where(i => i.JabeNan == nan && i.Ezabatuta == false).ToList();
+
+            // Ibilgailu guztiak egiaztatzen dira ezer aldatu aurretik.
+            if (ibilgailuak.Any(i => AparkatzeAktiboaLortu(i.Matrikula) is not null))
+                throw new InvalidOperationException("Bezeroaren ibilgailuren bat aparkatuta dago.");
+            foreach (var i in ibilgailuak)
+            {
+                i.Ezabatuta = true;
+                _db.Update(i);
+            }
+            b.Ezabatuta = true;
+            _db.Update(b);
+        });
+    }
+
 }
 
 /// <summary>
@@ -282,11 +505,18 @@ public class ParkingDatuBasea
 [Table("Bezeroak")]
 public class BezeroErregistroa
 {
+    /// <summary>Bezeroaren NANa.</summary>
     [PrimaryKey] public string Nan { get; set; } = "";
+    /// <summary>Bezeroaren izena.</summary>
     public string Izena { get; set; } = "";
+    /// <summary>Bezeroaren abizenak.</summary>
     public string Abizenak { get; set; } = "";
+    /// <summary>Harremanetarako telefonoa.</summary>
     public string Telefonoa { get; set; } = "";
+    /// <summary>Helbide elektronikoa.</summary>
     public string Emaila { get; set; } = "";
+    /// <summary>Bezeroari baja logikoa eman zaion.</summary>
+    public bool Ezabatuta { get; set; }
 }
 
 /// <summary>
@@ -295,13 +525,22 @@ public class BezeroErregistroa
 [Table("Ibilgailuak")]
 public class IbilgailuErregistroa
 {
+    /// <summary>Ibilgailuaren matrikula.</summary>
     [PrimaryKey] public string Matrikula { get; set; } = "";
+    /// <summary>Ibilgailuaren marka.</summary>
     public string Marka { get; set; } = "";
+    /// <summary>Ibilgailuaren modeloa.</summary>
     public string Modeloa { get; set; } = "";
+    /// <summary>Ibilgailuaren kolorea.</summary>
     public string Kolorea { get; set; } = "";
+    /// <summary>Jabearen NANa.</summary>
     public string JabeNan { get; set; } = "";
+    /// <summary>Motaren enum balioa.</summary>
     public int Mota { get; set; }
+    /// <summary>Ibilgailua elektrikoa den.</summary>
     public bool ElektrikoaDa { get; set; }
+    /// <summary>Ibilgailuari baja logikoa eman zaion.</summary>
+    public bool Ezabatuta { get; set; }
 }
 
 /// <summary>
@@ -310,10 +549,15 @@ public class IbilgailuErregistroa
 [Table("Plazak")]
 public class PlazaErregistroa
 {
+    /// <summary>Plazaren identifikatzailea.</summary>
     [PrimaryKey] public string Zenbakia { get; set; } = "";
+    /// <summary>Plazaren solairua.</summary>
     public int Solairua { get; set; }
+    /// <summary>Motaren enum balioa.</summary>
     public int Mota { get; set; }
+    /// <summary>Plazaren egoeraren enum balioa.</summary>
     public int Egoera { get; set; }
+    /// <summary>Baja logikoaren egoera.</summary>
     public bool Ezabatuta { get; set; }
 }
 
@@ -323,10 +567,15 @@ public class PlazaErregistroa
 [Table("Aparkatzeak")]
 public class AparkatzeErregistroa
 {
+    /// <summary>Aparkatzearen identifikatzailea.</summary>
     [PrimaryKey, AutoIncrement] public int Id { get; set; }
+    /// <summary>Ibilgailuaren matrikula.</summary>
     public string Matrikula { get; set; } = "";
+    /// <summary>Erabilitako plazaren zenbakia.</summary>
     public string PlazaZenbakia { get; set; } = "";
+    /// <summary>Sarrera-data eta ordua.</summary>
     public DateTime SarreraData { get; set; }
+    /// <summary>Irteera-data eta ordua, amaitu bada.</summary>
     public DateTime? IrteeraData { get; set; }
     /// <summary>Ordaindutako zenbatekoa zentimotan; null irteerarik ez bada.</summary>
     public int? OrdaindutakoZentimoak { get; set; }

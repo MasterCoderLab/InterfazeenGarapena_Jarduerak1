@@ -1,103 +1,467 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="I01_14_LurpekoParkingKudeaketa.Pantailak.BezeroakPage"
-             Title="Bezeroak" Shell.NavBarIsVisible="False" BackgroundColor="#F3F6FA">
-    <Grid x:Name="DiseinuNagusia" Padding="18"
-          RowDefinitions="Auto,*,Auto" ColumnDefinitions="0.9*,1.4*"
-          RowSpacing="12" ColumnSpacing="12">
-        <Label x:Name="Izenburua" Grid.ColumnSpan="2" Text="Bezeroak"
-               FontSize="25" FontAttributes="Bold" TextColor="#15263C" />
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:ereduak="clr-namespace:I01_14_LurpekoParkingKudeaketa.Ereduak"
+    x:Class="I01_14_LurpekoParkingKudeaketa.Pantailak.BezeroakPage"
+    Title="Bezeroak"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{AppThemeBinding Light={StaticResource AtzekoPlanoArgia},
+                                      Dark={StaticResource AtzekoPlanoIluna}}">
 
-        <!-- Bezeroen zerrenda trinkoa; hautapena eskuineko fitxan erakusten da. -->
-        <Border x:Name="BezeroZerrendaPanela" Grid.Row="1" Grid.RowSpan="2" Grid.Column="0"
-                Padding="10" BackgroundColor="White" Stroke="#DCE4EC"
-                StrokeShape="RoundRectangle 12">
-            <Grid RowDefinitions="Auto,*" RowSpacing="6">
-                <Grid Padding="8,9" ColumnDefinitions="*,116" ColumnSpacing="8"
-                      BackgroundColor="#EDF3F9">
-                    <Label Text="Bezeroa" FontSize="14" FontAttributes="Bold" TextColor="#334155" />
-                    <Label Grid.Column="1" Text="NAN" FontSize="14"
-                           FontAttributes="Bold" TextColor="#334155"
-                           HorizontalTextAlignment="End" />
-                </Grid>
-                <CollectionView x:Name="BezeroZerrenda" Grid.Row="1" SelectionMode="Single"
-                                SelectionChanged="BezeroaHautatua">
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate>
-                            <Grid Padding="8,12" Margin="0,0,0,1" BackgroundColor="#F8FAFD"
-                                  ColumnDefinitions="*,116" ColumnSpacing="8">
-                                <VisualStateManager.VisualStateGroups>
-                                    <VisualStateGroupList>
-                                        <VisualStateGroup x:Name="CommonStates">
-                                            <VisualState x:Name="Normal" />
-                                            <VisualState x:Name="Selected">
-                                                <VisualState.Setters>
-                                                    <Setter Property="BackgroundColor" Value="#DCEBFA" />
-                                                </VisualState.Setters>
-                                            </VisualState>
-                                        </VisualStateGroup>
-                                    </VisualStateGroupList>
-                                </VisualStateManager.VisualStateGroups>
-                                <Label Text="{Binding IzenOsoa}" FontSize="14" FontAttributes="Bold"
-                                       TextColor="#15263C" VerticalOptions="Center" />
-                                <Label Grid.Column="1" Text="{Binding Nan}" FontSize="13"
-                                       TextColor="#52677F" VerticalOptions="Center"
-                                       HorizontalTextAlignment="End" />
-                            </Grid>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
-            </Grid>
-        </Border>
+    <!-- Pantaila honetako estilo trinkoak, estilo komunak oinarri hartuta. -->
+    <ContentPage.Resources>
 
-        <!-- Bezeroaren fitxa eta bere ibilgailuak tabletetan eskuinean kokatzen dira. -->
-        <Grid x:Name="XehetasunSarea" Grid.Row="1" Grid.RowSpan="2" Grid.Column="1"
-              ColumnDefinitions="*" RowDefinitions="Auto,Auto" RowSpacing="12">
-            <Border x:Name="BezeroFitxa" Grid.Row="0" Padding="16"
-                    BackgroundColor="White" Stroke="#DCE4EC"
-                    StrokeShape="RoundRectangle 12">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="Bezeroaren fitxa" FontSize="18"
-                           FontAttributes="Bold" TextColor="#15263C" />
-                    <Label x:Name="BezeroXehetasunak" Text="Hautatu bezero bat."
-                           TextColor="#334155" FontSize="15" />
-                </VerticalStackLayout>
-            </Border>
+        <Style x:Key="AtalIzenburuTrinkoa"
+               TargetType="Label"
+               BasedOn="{StaticResource AtalIzenburua}">
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontSize" Value="18" />
+        </Style>
 
-            <!-- Ibilgailuaren gaineko klik bikoitzak ibilgailuen pantaila irekitzen du. -->
-            <Border x:Name="IbilgailuPanela" Grid.Row="1" Padding="14"
-                    BackgroundColor="White" Stroke="#DCE4EC"
-                    StrokeShape="RoundRectangle 12">
-                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8">
-                    <Label Text="Bezeroaren ibilgailuak" FontSize="18"
-                           FontAttributes="Bold" TextColor="#15263C" />
-                    <Label Grid.Row="1" Text="Sakatu bi aldiz ibilgailu bat irekitzeko."
-                           TextColor="#52677F" FontSize="13" />
-                    <CollectionView x:Name="IbilgailuZerrenda" Grid.Row="2"
-                                    SelectionMode="None" MaximumHeightRequest="200"
-                                    EmptyView="Ez dago ibilgailurik.">
+        <Style x:Key="FitxaTrinkoa"
+               TargetType="Border"
+               BasedOn="{StaticResource FitxaEstiloa}">
+            <Setter Property="Padding" Value="12" />
+        </Style>
+
+        <Style x:Key="EremuTrinkoa"
+               TargetType="Border"
+               BasedOn="{StaticResource EremuEstiloa}">
+            <Setter Property="Padding" Value="10,6" />
+        </Style>
+
+        <Style x:Key="EremuBalioTrinkoa"
+               TargetType="Label"
+               BasedOn="{StaticResource EremuBalioa}">
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+
+    </ContentPage.Resources>
+
+    <Grid x:Name="DiseinuNagusia"
+          Padding="18"
+          RowDefinitions="Auto,*"
+          RowSpacing="10">
+
+        <!-- Pantailaren izenburua eta azalpen laburra. -->
+        <VerticalStackLayout Spacing="2">
+
+            <Label x:Name="Izenburua"
+                   Text="Bezeroak"
+                   Style="{StaticResource PantailaIzenburua}" />
+
+            <Label Text="Bezeroen datuak eta erregistratutako ibilgailuak"
+                   Style="{StaticResource EremuEtiketa}" />
+
+        </VerticalStackLayout>
+
+        <!-- Pantaila zabaletan panelak alboz albo kokatzen dira;
+             pantaila estuetan, berriz, bata bestearen azpian. -->
+        <Grid x:Name="EdukiSarea"
+              Grid.Row="1"
+              ColumnDefinitions="2*,3*"
+              RowDefinitions="*,0"
+              ColumnSpacing="10"
+              RowSpacing="10">
+
+            <!-- Bezeroen zerrenda, bilatzailea eta emaitzen kopurua. -->
+            <Border x:Name="BezeroZerrendaPanela"
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Style="{StaticResource FitxaTrinkoa}">
+
+                <Grid RowDefinitions="Auto,Auto,Auto,*"
+                      RowSpacing="8">
+
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="8">
+
+                        <Label Text="Bezeroen zerrenda"
+                               Style="{StaticResource AtalIzenburuTrinkoa}"
+                               VerticalOptions="Center" />
+
+                        <Label x:Name="BezeroKopurua"
+                               Grid.Column="1"
+                               Text="0 bezero"
+                               Style="{StaticResource EremuEtiketa}"
+                               VerticalOptions="Center" />
+
+                    </Grid>
+
+                    <!-- Bilatzaileak izenaren edo NANaren arabera
+                         iragazten ditu bezeroak. -->
+                    <Border Grid.Row="1"
+                            Style="{StaticResource EremuTrinkoa}"
+                            Padding="4,0">
+
+                        <SearchBar x:Name="BezeroBilatzailea"
+                                   Placeholder="Bilatu bezeroa edo NANa..."
+                                   TextChanged="BilaketaAldatuta" />
+
+                    </Border>
+
+                    <!-- Taularen goiburuak eta errenkadak
+                         zutabe-neurri berdinekin lerrokatzen dira. -->
+                    <Border Grid.Row="2"
+                            Style="{StaticResource TaulaGoiburuEstiloa}"
+                            Padding="10,6">
+
+                        <Grid ColumnDefinitions="*,112"
+                              ColumnSpacing="8">
+
+                            <Label Text="Bezeroa"
+                                   Style="{StaticResource TaulaGoiburukoTestua}"
+                                   FontAttributes="Bold" />
+
+                            <Label Grid.Column="1"
+                                   Text="NAN"
+                                   Style="{StaticResource TaulaGoiburukoTestua}"
+                                   FontAttributes="Bold"
+                                   HorizontalTextAlignment="End" />
+
+                        </Grid>
+                    </Border>
+
+                    <CollectionView x:Name="BezeroZerrenda"
+                                    Grid.Row="3"
+                                    SelectionMode="Single"
+                                    SelectionChanged="BezeroaHautatua"
+                                    EmptyView="Ez da bezerorik aurkitu.">
+
                         <CollectionView.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Padding="5,10" ColumnDefinitions="105,*" ColumnSpacing="10">
-                                    <Grid.GestureRecognizers>
-                                        <TapGestureRecognizer NumberOfTapsRequired="2"
-                                                              CommandParameter="{Binding .}"
-                                                              Tapped="IbilgailuaBiAldizSakatuta" />
-                                    </Grid.GestureRecognizers>
-                                    <Label Text="{Binding Matrikula}" FontSize="14"
-                                           FontAttributes="Bold" TextColor="#15263C"
-                                           VerticalOptions="Center" />
-                                    <HorizontalStackLayout Grid.Column="1" Spacing="5">
-                                        <Label Text="{Binding Marka}" FontSize="14" TextColor="#334155" />
-                                        <Label Text="{Binding Modeloa}" FontSize="14" TextColor="#52677F" />
-                                    </HorizontalStackLayout>
+                            <DataTemplate x:DataType="ereduak:Bezeroa">
+
+                                <Grid Padding="10,8"
+                                      Margin="0,0,0,3"
+                                      MinimumHeightRequest="42"
+                                      ColumnDefinitions="*,112"
+                                      ColumnSpacing="8"
+                                      BackgroundColor="{AppThemeBinding
+                                          Light={StaticResource EremuArgia},
+                                          Dark={StaticResource EremuIluna}}">
+
+                                    <!-- Hautatutako bezeroa kolorez bereizten da. -->
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroupList>
+                                            <VisualStateGroup x:Name="CommonStates">
+
+                                                <VisualState x:Name="Normal">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="BackgroundColor"
+                                                                Value="{AppThemeBinding
+                                                                    Light={StaticResource EremuArgia},
+                                                                    Dark={StaticResource EremuIluna}}" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+
+                                                <VisualState x:Name="Selected">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="BackgroundColor"
+                                                                Value="{AppThemeBinding
+                                                                    Light={StaticResource HautaketaArgia},
+                                                                    Dark={StaticResource HautaketaIluna}}" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+
+                                            </VisualStateGroup>
+                                        </VisualStateGroupList>
+                                    </VisualStateManager.VisualStateGroups>
+
+                                    <Label Text="{Binding IzenOsoa}"
+                                           Style="{StaticResource TaulakoTestua}"
+                                           FontAttributes="Bold"
+                                           VerticalOptions="Center"
+                                           LineBreakMode="WordWrap" />
+
+                                    <Label Grid.Column="1"
+                                           Text="{Binding Nan}"
+                                           Style="{StaticResource TaulakoTestua}"
+                                           VerticalOptions="Center"
+                                           HorizontalTextAlignment="End" />
+
                                 </Grid>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
                     </CollectionView>
+
                 </Grid>
             </Border>
+
+            <!-- Bezeroaren fitxa eta ibilgailuak erakusten dituen panela.
+                 Edukia altuera erabilgarria baino handiagoa bada,
+                 ScrollView bidez korritu daiteke. -->
+            <ScrollView x:Name="XehetasunPanela"
+                        Grid.Row="0"
+                        Grid.Column="1">
+
+                <VerticalStackLayout Spacing="10">
+
+                    <!-- Bezeroaren identifikazio- eta harreman-datuak. -->
+                    <Border Style="{StaticResource FitxaTrinkoa}">
+
+                        <VerticalStackLayout Spacing="8">
+
+                            <Label Text="Bezeroaren fitxa"
+                                   Style="{StaticResource AtalIzenburuTrinkoa}" />
+
+                            <Label x:Name="BezeroHutsa"
+                                   Text="Hautatu bezero bat bere datuak ikusteko."
+                                   Style="{StaticResource EremuEtiketa}" />
+
+                            <VerticalStackLayout x:Name="BezeroFitxaEduki"
+                                                 IsVisible="False"
+                                                 Spacing="8">
+
+                                <!-- Bezeroaren izen osoa eta NANa. -->
+                                <Border Style="{StaticResource EremuTrinkoa}"
+                                        Padding="12,8">
+
+                                    <Grid ColumnDefinitions="*,Auto"
+                                          ColumnSpacing="8">
+
+                                        <Label x:Name="BezeroIzenOsoa"
+                                               Style="{StaticResource FitxaIzenburua}"
+                                               FontAttributes="Bold"
+                                               FontSize="21"
+                                               VerticalOptions="Center" />
+
+                                        <Label x:Name="BezeroNan"
+                                               Grid.Column="1"
+                                               Style="{StaticResource EremuEtiketa}"
+                                               VerticalOptions="Center" />
+
+                                    </Grid>
+                                </Border>
+
+                                <Label Text="Datu pertsonalak"
+                                       Style="{StaticResource AtalIzenburuTrinkoa}"
+                                       Margin="0,2,0,0" />
+
+                                <!-- Datu pertsonalak bi zutabe eta
+                                     bi errenkadatan antolatzen dira. -->
+                                <Grid ColumnDefinitions="*,*"
+                                      RowDefinitions="Auto,Auto"
+                                      ColumnSpacing="8"
+                                      RowSpacing="6">
+
+                                    <Border Style="{StaticResource EremuTrinkoa}">
+
+                                        <VerticalStackLayout Spacing="2">
+
+                                            <Label Text="Izena"
+                                                   Style="{StaticResource EremuEtiketa}" />
+
+                                            <Label x:Name="BezeroIzena"
+                                                   Style="{StaticResource EremuBalioTrinkoa}" />
+
+                                        </VerticalStackLayout>
+                                    </Border>
+
+                                    <Border Grid.Column="1"
+                                            Style="{StaticResource EremuTrinkoa}">
+
+                                        <VerticalStackLayout Spacing="2">
+
+                                            <Label Text="Abizenak"
+                                                   Style="{StaticResource EremuEtiketa}" />
+
+                                            <Label x:Name="BezeroAbizenak"
+                                                   Style="{StaticResource EremuBalioTrinkoa}" />
+
+                                        </VerticalStackLayout>
+                                    </Border>
+
+                                    <Border Grid.Row="1"
+                                            Style="{StaticResource EremuTrinkoa}">
+
+                                        <VerticalStackLayout Spacing="2">
+
+                                            <Label Text="NAN"
+                                                   Style="{StaticResource EremuEtiketa}" />
+
+                                            <Label x:Name="BezeroNanBalioa"
+                                                   Style="{StaticResource EremuBalioTrinkoa}" />
+
+                                        </VerticalStackLayout>
+                                    </Border>
+
+                                    <Border Grid.Row="1"
+                                            Grid.Column="1"
+                                            Style="{StaticResource EremuTrinkoa}">
+
+                                        <VerticalStackLayout Spacing="2">
+
+                                            <Label Text="Ibilgailu kopurua"
+                                                   Style="{StaticResource EremuEtiketa}" />
+
+                                            <Label x:Name="BezeroIbilgailuKopurua"
+                                                   Style="{StaticResource EremuBalioTrinkoa}" />
+
+                                        </VerticalStackLayout>
+                                    </Border>
+
+                                </Grid>
+
+                                <Label Text="Harremanetarako datuak"
+                                       Style="{StaticResource AtalIzenburuTrinkoa}"
+                                       Margin="0,2,0,0" />
+
+                                <!-- Telefonoa eta helbide elektronikoa
+                                     errenkada berean erakusten dira. -->
+                                <Grid ColumnDefinitions="2*,3*"
+                                      ColumnSpacing="8">
+
+                                    <Border Style="{StaticResource EremuTrinkoa}">
+
+                                        <VerticalStackLayout Spacing="2">
+
+                                            <Label Text="Telefonoa"
+                                                   Style="{StaticResource EremuEtiketa}" />
+
+                                            <Label x:Name="BezeroTelefonoa"
+                                                   Style="{StaticResource EremuBalioTrinkoa}" />
+
+                                        </VerticalStackLayout>
+                                    </Border>
+
+                                    <Border Grid.Column="1"
+                                            Style="{StaticResource EremuTrinkoa}">
+
+                                        <VerticalStackLayout Spacing="2">
+
+                                            <Label Text="Helbide elektronikoa"
+                                                   Style="{StaticResource EremuEtiketa}" />
+
+                                            <Label x:Name="BezeroEmaila"
+                                                   Style="{StaticResource EremuBalioTrinkoa}"
+                                                   LineBreakMode="CharacterWrap" />
+
+                                        </VerticalStackLayout>
+                                    </Border>
+
+                                </Grid>
+
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Bezeroari lotutako ibilgailuen taula.
+                         Ikusi botoiak edo klik bikoitzak fitxa irekitzen du. -->
+                    <Border Style="{StaticResource FitxaTrinkoa}">
+
+                        <VerticalStackLayout Spacing="8">
+
+                            <Grid ColumnDefinitions="*,Auto"
+                                  ColumnSpacing="8">
+
+                                <Label Text="Bezeroaren ibilgailuak"
+                                       Style="{StaticResource AtalIzenburuTrinkoa}" />
+
+                                <Label x:Name="IbilgailuKopurua"
+                                       Grid.Column="1"
+                                       Text="0 ibilgailu"
+                                       Style="{StaticResource EremuEtiketa}"
+                                       VerticalOptions="Center" />
+
+                            </Grid>
+
+                            <Label x:Name="IbilgailuHutsa"
+                                   Text="Hautatu bezero bat."
+                                   Style="{StaticResource EremuEtiketa}" />
+
+                            <VerticalStackLayout x:Name="IbilgailuTaula"
+                                                 IsVisible="False"
+                                                 Spacing="4">
+
+                                <Border Style="{StaticResource TaulaGoiburuEstiloa}"
+                                        Padding="10,6">
+
+                                    <Grid ColumnDefinitions="100,*,76"
+                                          ColumnSpacing="8">
+
+                                        <Label Text="Matrikula"
+                                               Style="{StaticResource TaulaGoiburukoTestua}"
+                                               FontAttributes="Bold" />
+
+                                        <Label Grid.Column="1"
+                                               Text="Ibilgailua"
+                                               Style="{StaticResource TaulaGoiburukoTestua}"
+                                               FontAttributes="Bold" />
+
+                                        <Label Grid.Column="2"
+                                               Text="Ekintza"
+                                               Style="{StaticResource TaulaGoiburukoTestua}"
+                                               FontAttributes="Bold"
+                                               HorizontalTextAlignment="Center" />
+
+                                    </Grid>
+                                </Border>
+
+                                <!-- BindableLayout bidez ibilgailu bakoitzeko
+                                     errenkada bat sortzen da. -->
+                                <VerticalStackLayout x:Name="IbilgailuZerrenda"
+                                                     Spacing="4">
+
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="ereduak:Ibilgailua">
+
+                                            <Border Style="{StaticResource EremuTrinkoa}"
+                                                    Padding="10,4">
+
+                                                <Grid ColumnDefinitions="100,*,76"
+                                                      ColumnSpacing="8">
+
+                                                    <Grid.GestureRecognizers>
+                                                        <TapGestureRecognizer
+                                                            NumberOfTapsRequired="2"
+                                                            CommandParameter="{Binding .}"
+                                                            Tapped="IbilgailuaBiAldizSakatuta" />
+                                                    </Grid.GestureRecognizers>
+
+                                                    <Label Text="{Binding Matrikula}"
+                                                           Style="{StaticResource TaulakoTestua}"
+                                                           FontAttributes="Bold"
+                                                           VerticalOptions="Center" />
+
+                                                    <VerticalStackLayout Grid.Column="1"
+                                                                         Spacing="0"
+                                                                         VerticalOptions="Center">
+
+                                                        <Label Text="{Binding Marka}"
+                                                               Style="{StaticResource TaulakoTestua}"
+                                                               FontAttributes="Bold" />
+
+                                                        <Label Text="{Binding Modeloa}"
+                                                               Style="{StaticResource EremuEtiketa}" />
+
+                                                    </VerticalStackLayout>
+
+                                                    <Button Grid.Column="2"
+                                                            Text="Ikusi"
+                                                            FontSize="13"
+                                                            FontAttributes="Bold"
+                                                            Padding="8,4"
+                                                            MinimumHeightRequest="44"
+                                                            CommandParameter="{Binding .}"
+                                                            Clicked="IbilgailuaIkusi"
+                                                            VerticalOptions="Center" />
+
+                                                </Grid>
+                                            </Border>
+
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                </VerticalStackLayout>
+            </ScrollView>
+
         </Grid>
     </Grid>
 </ContentPage>

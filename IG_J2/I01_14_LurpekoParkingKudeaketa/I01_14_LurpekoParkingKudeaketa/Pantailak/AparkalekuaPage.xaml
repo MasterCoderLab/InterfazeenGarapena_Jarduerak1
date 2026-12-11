@@ -1,95 +1,197 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ereduak="clr-namespace:I01_14_LurpekoParkingKudeaketa.Ereduak"
              xmlns:testuak="clr-namespace:I01_14_LurpekoParkingKudeaketa.Resources.Strings"
              x:Class="I01_14_LurpekoParkingKudeaketa.Pantailak.AparkalekuaPage"
              Title="{x:Static testuak:AppResources.ParkingTab}"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="#F3F6FA">
-    <Grid x:Name="DiseinuNagusia" Padding="18" RowDefinitions="Auto,Auto,*" RowSpacing="12">
+             BackgroundColor="{AppThemeBinding Light={StaticResource AtzekoPlanoArgia}, Dark={StaticResource AtzekoPlanoIluna}}">
 
-        <!-- Pantailaren izenburua eta iragazitako plazen kopurua. -->
-        <VerticalStackLayout Grid.Row="0" Spacing="3">
-            <Label x:Name="Izenburua" Text="{x:Static testuak:AppResources.ParkingStatusTitle}"
-                   FontSize="25" FontAttributes="Bold" TextColor="#15263C" />
-            <Label x:Name="PlazaKopurua" Text="{x:Static testuak:AppResources.LoadingSpaces}"
-                   FontSize="14" TextColor="#52677F" />
+    <!-- EgoeraEtiketa estiloak plazaren egoeraren arabera testuaren
+         eta atzeko planoaren koloreak ezartzen ditu. -->
+    <ContentPage.Resources>
+        <Style x:Key="EgoeraEtiketa" TargetType="Label"
+               BasedOn="{StaticResource TaulakoTestua}">
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+            <Setter Property="HorizontalOptions" Value="Start" />
+            <Setter Property="VerticalOptions" Value="Center" />
+
+            <Style.Triggers>
+                <DataTrigger TargetType="Label" Binding="{Binding Egoera}"
+                             Value="{x:Static ereduak:PlazaEgoera.Libre}">
+                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LibreAtzekoa}, Dark={StaticResource LibreAtzekoIluna}}" />
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LibreTestua}, Dark={StaticResource LibreTestuIluna}}" />
+                </DataTrigger>
+
+                <DataTrigger TargetType="Label" Binding="{Binding Egoera}"
+                             Value="{x:Static ereduak:PlazaEgoera.Okupatuta}">
+                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource OkupatutaAtzekoa}, Dark={StaticResource OkupatutaAtzekoIluna}}" />
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OkupatutaTestua}, Dark={StaticResource OkupatutaTestuIluna}}" />
+                </DataTrigger>
+
+                <DataTrigger TargetType="Label" Binding="{Binding Egoera}"
+                             Value="{x:Static ereduak:PlazaEgoera.Erreserbatuta}">
+                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ErreserbatutaAtzekoa}, Dark={StaticResource ErreserbatutaAtzekoIluna}}" />
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ErreserbatutaTestua}, Dark={StaticResource ErreserbatutaTestuIluna}}" />
+                </DataTrigger>
+
+                <DataTrigger TargetType="Label" Binding="{Binding Egoera}"
+                             Value="{x:Static ereduak:PlazaEgoera.MantentzeLanetan}">
+                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource MantentzeLanetanAtzekoa}, Dark={StaticResource MantentzeLanetanAtzekoIluna}}" />
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MantentzeLanetanTestua}, Dark={StaticResource MantentzeLanetanTestuIluna}}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="LaburpenEtiketa" TargetType="Label"
+               BasedOn="{StaticResource EremuBalioa}">
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+            <Setter Property="VerticalTextAlignment" Value="Center" />
+        </Style>
+        <!-- Xehetasun-fitxetako eremuak trinkotzen ditu, estilo komuna erabiliz. -->
+        <Style x:Key="EremuTrinkoa" TargetType="Border"
+               BasedOn="{StaticResource EremuEstiloa}">
+            <Setter Property="Padding" Value="8,4" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid x:Name="DiseinuNagusia" Padding="18"
+          RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+
+        <!-- Pantailaren izenburua. -->
+        <VerticalStackLayout Spacing="2">
+            <Label x:Name="Izenburua" Text="{x:Static testuak:AppResources.ParkingTab}"
+                   Style="{StaticResource PantailaIzenburua}" />
+            <Label Text="Aparkalekuko plazen egoera eta erabilgarritasuna"
+                   Style="{StaticResource EremuEtiketa}" />
         </VerticalStackLayout>
 
-        <!-- Solairuaren, egoeraren eta motaren araberako iragazkiak. -->
-        <VerticalStackLayout Grid.Row="1" Spacing="6">
-            <Grid x:Name="IragazkiSarea" RowDefinitions="Auto,Auto,Auto"
-                  ColumnDefinitions="*,*,*" ColumnSpacing="12">
-                <VerticalStackLayout x:Name="SolairuIragazkiaMultzoa" Grid.Column="0" Spacing="2">
-                    <Label Text="{x:Static testuak:AppResources.Floor}" FontSize="13" TextColor="#52677F" />
-                    <Picker x:Name="SolairuIragazkia" Title="{x:Static testuak:AppResources.Floor}"
-                            TitleColor="#52677F" TextColor="#15263C" FontSize="15"
-                            SelectedIndexChanged="IragazkiakAldatuta" />
-                </VerticalStackLayout>
-                <VerticalStackLayout x:Name="EgoeraIragazkiaMultzoa" Grid.Column="1" Spacing="2">
-                    <Label Text="{x:Static testuak:AppResources.Status}" FontSize="13" TextColor="#52677F" />
-                    <Picker x:Name="EgoeraIragazkia" Title="{x:Static testuak:AppResources.Status}"
-                            TitleColor="#52677F" TextColor="#15263C" FontSize="15"
-                            SelectedIndexChanged="IragazkiakAldatuta" />
-                </VerticalStackLayout>
-                <VerticalStackLayout x:Name="MotaIragazkiaMultzoa" Grid.Column="2" Spacing="2">
-                    <Label Text="{x:Static testuak:AppResources.Type}" FontSize="13" TextColor="#52677F" />
-                    <Picker x:Name="MotaIragazkia" Title="{x:Static testuak:AppResources.Type}"
-                            TitleColor="#52677F" TextColor="#15263C" FontSize="15"
-                            SelectedIndexChanged="IragazkiakAldatuta" />
-                </VerticalStackLayout>
-            </Grid>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <Label Text="{x:Static testuak:AppResources.OnlyFree}" VerticalOptions="Center"
-                       FontSize="14" TextColor="#15263C" />
-                <Switch x:Name="LibreakBakarrik" Grid.Column="1"
-                        Toggled="LibreakBakarrikAldatuta" />
-            </Grid>
-        </VerticalStackLayout>
+        <!-- Aparkaleku osoaren laburpena, iragazkiak kontuan hartu gabe. -->
+        <FlexLayout Grid.Row="1" Wrap="Wrap" AlignItems="Stretch">
+            <Label x:Name="GuztiraKopurua" Text="Guztira: 0"
+                   Style="{StaticResource LaburpenEtiketa}"
+                   FlexLayout.Basis="125" FlexLayout.Grow="1" Margin="3"
+                   BackgroundColor="{AppThemeBinding Light={StaticResource FitxaArgia}, Dark={StaticResource FitxaIluna}}" />
 
-        <!-- Tabletetan zerrenda eta fitxa alboz albo; mugikorretan bata bestearen azpian. -->
-        <Grid x:Name="EmaitzaSarea" Grid.Row="2" ColumnDefinitions="1.5*,1*"
-              RowDefinitions="*,Auto" ColumnSpacing="12" RowSpacing="12">
+            <Label x:Name="LibreKopurua" Text="Libre: 0"
+                   Style="{StaticResource LaburpenEtiketa}"
+                   FlexLayout.Basis="125" FlexLayout.Grow="1" Margin="3"
+                   BackgroundColor="{AppThemeBinding Light={StaticResource LibreAtzekoa}, Dark={StaticResource LibreAtzekoIluna}}"
+                   TextColor="{AppThemeBinding Light={StaticResource LibreTestua}, Dark={StaticResource LibreTestuIluna}}" />
 
-            <!-- Plaza asko modu trinkoan ikusteko taula birtualizatua. -->
-            <Border x:Name="PlazaZerrendaPanela" Grid.Row="0" Grid.Column="0"
-                    Padding="10" BackgroundColor="White" Stroke="#DCE4EC"
-                    StrokeShape="RoundRectangle 12">
-                <Grid RowDefinitions="Auto,*" RowSpacing="5">
-                    <Grid Padding="8,8" ColumnDefinitions="62,68,*,100" ColumnSpacing="8"
-                          BackgroundColor="#EDF3F9">
-                        <Label Text="Plaza" FontSize="13" FontAttributes="Bold" TextColor="#334155" />
-                        <Label Grid.Column="1" Text="Solairua" FontSize="13" FontAttributes="Bold" TextColor="#334155" />
-                        <Label Grid.Column="2" Text="Mota" FontSize="13" FontAttributes="Bold" TextColor="#334155" />
-                        <Label Grid.Column="3" Text="Egoera" FontSize="13" FontAttributes="Bold" TextColor="#334155" />
+            <Label x:Name="OkupatutaKopurua" Text="Okupatuta: 0"
+                   Style="{StaticResource LaburpenEtiketa}"
+                   FlexLayout.Basis="125" FlexLayout.Grow="1" Margin="3"
+                   BackgroundColor="{AppThemeBinding Light={StaticResource OkupatutaAtzekoa}, Dark={StaticResource OkupatutaAtzekoIluna}}"
+                   TextColor="{AppThemeBinding Light={StaticResource OkupatutaTestua}, Dark={StaticResource OkupatutaTestuIluna}}" />
+
+            <Label x:Name="ErreserbatutaKopurua" Text="Erreserbatuta: 0"
+                   Style="{StaticResource LaburpenEtiketa}"
+                   FlexLayout.Basis="125" FlexLayout.Grow="1" Margin="3"
+                   BackgroundColor="{AppThemeBinding Light={StaticResource ErreserbatutaAtzekoa}, Dark={StaticResource ErreserbatutaAtzekoIluna}}"
+                   TextColor="{AppThemeBinding Light={StaticResource ErreserbatutaTestua}, Dark={StaticResource ErreserbatutaTestuIluna}}" />
+
+            <Label x:Name="MantentzeKopurua" Text="Mantentze-lanetan: 0"
+                   Style="{StaticResource LaburpenEtiketa}"
+                   FlexLayout.Basis="150" FlexLayout.Grow="1" Margin="3"
+                   BackgroundColor="{AppThemeBinding Light={StaticResource MantentzeLanetanAtzekoa}, Dark={StaticResource MantentzeLanetanAtzekoIluna}}"
+                   TextColor="{AppThemeBinding Light={StaticResource MantentzeLanetanTestua}, Dark={StaticResource MantentzeLanetanTestuIluna}}" />
+        </FlexLayout>
+
+        <!-- FlexLayout bidez iragazkiak zabalerara egokitzen dira;
+             hautapena aldatzean zerrenda eguneratzeko gertaerak abiarazten dira. -->
+        <Border Grid.Row="2" Style="{StaticResource FitxaEstiloa}" Padding="10,4">
+            <FlexLayout Wrap="Wrap" AlignItems="Center">
+                <VerticalStackLayout FlexLayout.Basis="120" FlexLayout.Grow="1" Margin="5">
+                    <Label Text="{x:Static testuak:AppResources.Floor}" Style="{StaticResource EremuEtiketa}" />
+                    <Picker x:Name="SolairuIragazkia" SelectedIndexChanged="IragazkiakAldatuta" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout FlexLayout.Basis="120" FlexLayout.Grow="1" Margin="5">
+                    <Label Text="{x:Static testuak:AppResources.Type}" Style="{StaticResource EremuEtiketa}" />
+                    <Picker x:Name="MotaIragazkia" SelectedIndexChanged="IragazkiakAldatuta" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout FlexLayout.Basis="120" FlexLayout.Grow="1" Margin="5">
+                    <Label Text="{x:Static testuak:AppResources.Status}" Style="{StaticResource EremuEtiketa}" />
+                    <Picker x:Name="EgoeraIragazkia" SelectedIndexChanged="IragazkiakAldatuta" />
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6"
+                      FlexLayout.Basis="180" FlexLayout.Grow="1" Margin="5">
+                    <Label Text="{x:Static testuak:AppResources.OnlyFree}"
+                           Style="{StaticResource EremuEtiketa}" VerticalOptions="Center" />
+                    <Switch x:Name="LibreakBakarrik" Grid.Column="1"
+                            Toggled="LibreakBakarrikAldatuta" />
+                </Grid>
+            </FlexLayout>
+        </Border>
+
+        <!-- Grid-ak zerrenda eta xehetasunak alboz albo kokatzen ditu.
+             OnSizeAllocated metodoak pantaila estuetan bi panelak berrantolatzen ditu. -->
+        <Grid x:Name="EmaitzaSarea" Grid.Row="3"
+              ColumnDefinitions="3*,2*" RowDefinitions="*,0"
+              ColumnSpacing="10" RowSpacing="10">
+
+            <Border x:Name="PlazaZerrendaPanela"
+                    Style="{StaticResource FitxaEstiloa}" Padding="12">
+                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Plazen zerrenda" Style="{StaticResource AtalIzenburua}" />
+                        <Label x:Name="PlazaKopurua" Grid.Column="1"
+                               Style="{StaticResource EremuEtiketa}" VerticalOptions="Center" />
                     </Grid>
-                    <CollectionView x:Name="PlazaZerrenda" Grid.Row="1"
+
+                    <!-- Goiburuak eta errenkadak zutabe-neurri berdinak dituzte;
+                         Egoera goiburuak etiketen ezkerreko tartea errespetatzen du. -->
+                    <Border Grid.Row="1" Style="{StaticResource TaulaGoiburuEstiloa}" Padding="8,6">
+                        <Grid ColumnDefinitions="50,55,*,1.25*" ColumnSpacing="6">
+                            <Label Text="Plaza" Style="{StaticResource TaulaGoiburukoTestua}" />
+                            <Label Grid.Column="1" Text="Solairua" Style="{StaticResource TaulaGoiburukoTestua}" />
+                            <Label Grid.Column="2" Text="Mota" Style="{StaticResource TaulaGoiburukoTestua}" />
+                            <Label Grid.Column="3" Text="Egoera" Style="{StaticResource TaulaGoiburukoTestua}"
+                                   HorizontalTextAlignment="Start" Margin="6,0,0,0" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Plaza bakoitzeko errenkada bat sortzen du; hautapenak fitxa eguneratzen du. -->
+                    <CollectionView x:Name="PlazaZerrenda" Grid.Row="2"
                                     SelectionMode="Single" SelectionChanged="PlazaHautatua"
                                     EmptyView="{x:Static testuak:AppResources.NoSpaces}">
                         <CollectionView.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Padding="8,10" Margin="0,0,0,1" BackgroundColor="#F8FAFD"
-                                      ColumnDefinitions="62,68,*,100" ColumnSpacing="8">
+                            <DataTemplate x:DataType="ereduak:Plaza">
+                                <Grid Padding="8,5" Margin="0,0,0,3" MinimumHeightRequest="38"
+                                      ColumnDefinitions="50,55,*,1.25*" ColumnSpacing="6"
+                                      BackgroundColor="{AppThemeBinding Light={StaticResource EremuArgia}, Dark={StaticResource EremuIluna}}">
+
+                                    <!-- Hautatutako errenkada atzeko planoaren kolorez bereizten da. -->
                                     <VisualStateManager.VisualStateGroups>
                                         <VisualStateGroupList>
                                             <VisualStateGroup x:Name="CommonStates">
                                                 <VisualState x:Name="Normal" />
                                                 <VisualState x:Name="Selected">
                                                     <VisualState.Setters>
-                                                        <Setter Property="BackgroundColor" Value="#DCEBFA" />
+                                                        <Setter Property="BackgroundColor"
+                                                                Value="{AppThemeBinding Light={StaticResource HautaketaArgia}, Dark={StaticResource HautaketaIluna}}" />
                                                     </VisualState.Setters>
                                                 </VisualState>
                                             </VisualStateGroup>
                                         </VisualStateGroupList>
                                     </VisualStateManager.VisualStateGroups>
-                                    <Label Text="{Binding Zenbakia}" FontSize="14" FontAttributes="Bold"
-                                           TextColor="#15263C" VerticalOptions="Center" />
-                                    <Label Grid.Column="1" Text="{Binding Solairua}" FontSize="14"
-                                           TextColor="#334155" VerticalOptions="Center" />
-                                    <Label Grid.Column="2" Text="{Binding MotaIzena}" FontSize="14"
-                                           TextColor="#334155" VerticalOptions="Center" />
-                                    <Label Grid.Column="3" Text="{Binding EgoeraIzena}" FontSize="13"
-                                           TextColor="#1F5586" VerticalOptions="Center" />
+
+                                    <Label Text="{Binding Zenbakia}" FontAttributes="Bold"
+                                           Style="{StaticResource TaulakoTestua}" />
+                                    <Label Grid.Column="1" Text="{Binding Solairua}"
+                                           Style="{StaticResource TaulakoTestua}" />
+                                    <Label Grid.Column="2" Text="{Binding MotaIzena}"
+                                           Style="{StaticResource TaulakoTestua}" />
+                                    <Label Grid.Column="3" Text="{Binding EgoeraIzena}"
+                                           Style="{StaticResource EgoeraEtiketa}" VerticalOptions="Center" />
                                 </Grid>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
@@ -97,22 +199,98 @@
                 </Grid>
             </Border>
 
-            <!-- Hautatutako plazaren fitxa eta okupatzen duen ibilgailua. -->
-            <Border x:Name="PlazaXehetasunPanela" Grid.Row="0" Grid.Column="1"
-                    Padding="16" BackgroundColor="White" Stroke="#DCE4EC"
-                    StrokeShape="RoundRectangle 12" VerticalOptions="Fill">
-                <VerticalStackLayout Spacing="12">
-                    <Label Text="{x:Static testuak:AppResources.SpaceDetailsTitle}"
-                           FontSize="18" FontAttributes="Bold" TextColor="#15263C" />
-                    <Label x:Name="PlazaXehetasunak" Text="{x:Static testuak:AppResources.SelectSpace}"
-                           TextColor="#334155" FontSize="15" />
-                    <Label x:Name="IbilgailuXehetasunak" Text=""
-                           TextColor="#334155" FontSize="15" />
-                    <Button x:Name="IbilgailuaIkusiBotoia" Text="{x:Static testuak:AppResources.ShowVehicle}"
-                            Clicked="IbilgailuaIkusi" IsEnabled="False"
-                            BackgroundColor="#1F5586" TextColor="White" />
+            <!-- Pantaila zabaletan fitxak korritu gabe erakusten dira; pantaila
+                 estuetan ScrollView-ak korritzea ahalbidetzen du. -->
+            <ScrollView x:Name="PlazaXehetasunPanela" Grid.Column="1">
+                <VerticalStackLayout Spacing="6">
+
+                    <!-- Hautatutako plazaren zenbakia, egoera, solairua eta mota. -->
+                    <Border Style="{StaticResource FitxaEstiloa}" Padding="8">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{x:Static testuak:AppResources.SpaceDetailsTitle}"
+                                   Style="{StaticResource AtalIzenburua}" />
+                            <Label x:Name="PlazaHutsa" Text="{x:Static testuak:AppResources.SelectSpace}"
+                                   Style="{StaticResource EremuEtiketa}" />
+
+                            <VerticalStackLayout x:Name="PlazaFitxaEduki" x:DataType="ereduak:Plaza"
+                                                 IsVisible="False" Spacing="4">
+                                <Border Style="{StaticResource EremuTrinkoa}">
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                        <Label Text="{Binding Zenbakia}" Style="{StaticResource FitxaIzenburua}" FontSize="20" />
+                                        <Label Grid.Column="1" Text="{Binding EgoeraIzena}"
+                                               Style="{StaticResource EgoeraEtiketa}" VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                    <Border Style="{StaticResource EremuTrinkoa}">
+                                        <VerticalStackLayout Spacing="0">
+                                            <Label Text="Solairua" Style="{StaticResource EremuEtiketa}" />
+                                            <Label Text="{Binding Solairua}" Style="{StaticResource EremuBalioa}" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                    <Border Grid.Column="1" Style="{StaticResource EremuTrinkoa}">
+                                        <VerticalStackLayout Spacing="0">
+                                            <Label Text="Mota" Style="{StaticResource EremuEtiketa}" />
+                                            <Label Text="{Binding MotaIzena}" Style="{StaticResource EremuBalioa}" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </Grid>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- BindingContext bidez plazako ibilgailuaren datuak erakusten dira;
+                         botoiak ibilgailuaren fitxa osoa irekitzen du. -->
+                    <Border Style="{StaticResource FitxaEstiloa}" Padding="8">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Aparkatutako ibilgailua" Style="{StaticResource AtalIzenburua}" />
+                            <Label x:Name="IbilgailuHutsa" Text="{x:Static testuak:AppResources.SelectSpace}"
+                                   Style="{StaticResource EremuEtiketa}" />
+
+                            <VerticalStackLayout x:Name="IbilgailuFitxaEduki" x:DataType="ereduak:Ibilgailua"
+                                                 IsVisible="False" Spacing="4">
+                                <Border Style="{StaticResource EremuTrinkoa}">
+                                    <Label Text="{Binding Matrikula}" Style="{StaticResource FitxaIzenburua}" FontSize="20" />
+                                </Border>
+
+                                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                                      ColumnSpacing="8" RowSpacing="4">
+                                    <Border Style="{StaticResource EremuTrinkoa}">
+                                        <VerticalStackLayout Spacing="0">
+                                            <Label Text="Marka" Style="{StaticResource EremuEtiketa}" />
+                                            <Label Text="{Binding Marka}" Style="{StaticResource EremuBalioa}" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                    <Border Grid.Column="1" Style="{StaticResource EremuTrinkoa}">
+                                        <VerticalStackLayout Spacing="0">
+                                            <Label Text="Modeloa" Style="{StaticResource EremuEtiketa}" />
+                                            <Label Text="{Binding Modeloa}" Style="{StaticResource EremuBalioa}" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                    <Border Grid.Row="1" Style="{StaticResource EremuTrinkoa}">
+                                        <VerticalStackLayout Spacing="0">
+                                            <Label Text="Kolorea" Style="{StaticResource EremuEtiketa}" />
+                                            <Label Text="{Binding Kolorea}" Style="{StaticResource EremuBalioa}" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                    <Border Grid.Row="1" Grid.Column="1"
+                                            Style="{StaticResource EremuTrinkoa}">
+                                        <VerticalStackLayout Spacing="0">
+                                            <Label Text="Jabea" Style="{StaticResource EremuEtiketa}" />
+                                            <Label Text="{Binding Jabea.IzenOsoa}" Style="{StaticResource EremuBalioa}" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </Grid>
+
+                                <Button Text="{x:Static testuak:AppResources.ShowVehicle}"
+                                        Clicked="IbilgailuaIkusi" FontAttributes="Bold" />
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
                 </VerticalStackLayout>
-            </Border>
+            </ScrollView>
         </Grid>
     </Grid>
 </ContentPage>

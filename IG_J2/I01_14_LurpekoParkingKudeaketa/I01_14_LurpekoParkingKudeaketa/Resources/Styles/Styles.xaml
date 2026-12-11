@@ -3,26 +3,32 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
+    <!-- Karga-adierazleak gaiaren arabera kolorea aldatzen du. -->
     <Style TargetType="ActivityIndicator">
         <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
     </Style>
 
+    <!-- Hautatutako adierazlea eta gainerakoak kolore desberdinez bereizten dira. -->
     <Style TargetType="IndicatorView">
         <Setter Property="IndicatorColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}"/>
         <Setter Property="SelectedIndicatorColor" Value="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource Gray100}}"/>
     </Style>
 
+    <!-- Ertz arruntek lodiera eta kolore bera erabiltzen dute; fitxek estilo izenduna izango dute. -->
     <Style TargetType="Border">
-        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource ErtzArgikoPintzela}, Dark={StaticResource ErtzIlunekoPintzela}}" />
         <Setter Property="StrokeShape" Value="Rectangle"/>
         <Setter Property="StrokeThickness" Value="1"/>
     </Style>
 
+    <!-- Bereizgailuen kolorea gai argira edo ilunera egokitzen da. -->
     <Style TargetType="BoxView">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource Gray200}}" />
     </Style>
 
-    <Style TargetType="Button">
+    <!-- Botoien oinarrizko estiloak tipografia, tamaina eta egoera desgaitua definitzen ditu.
+         Gainerako botoi-estiloek BasedOn bidez propietate horiek heredatzen dituzte. -->
+    <Style TargetType="Button" x:Key="OinarrizkoBotoia">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}" />
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
         <Setter Property="FontFamily" Value="OpenSansRegular"/>
@@ -48,6 +54,9 @@
         </Setter>
     </Style>
 
+    <Style TargetType="Button" BasedOn="{StaticResource OinarrizkoBotoia}" />
+
+    <!-- Aukera-koadroek gutxieneko ukipen-eremua eta egoera desgaituaren kolorea mantentzen dituzte. -->
     <Style TargetType="CheckBox">
         <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
         <Setter Property="MinimumHeightRequest" Value="44"/>
@@ -66,8 +75,9 @@
         </Setter>
     </Style>
 
+    <!-- Data hautatzeko kontrolak sarrera-eremuen tipografia eta egoerak erabiltzen ditu. -->
     <Style TargetType="DatePicker">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TestuNagusiArgia}, Dark={StaticResource TestuNagusiIluna}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="FontFamily" Value="OpenSansRegular"/>
         <Setter Property="FontSize" Value="14"/>
@@ -87,12 +97,13 @@
         </Setter>
     </Style>
 
+    <!-- Lerro anitzeko testu-eremuek testua, laguntza-testua eta egoera desgaitua bereizten dituzte. -->
     <Style TargetType="Editor">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TestuNagusiArgia}, Dark={StaticResource TestuNagusiIluna}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="FontFamily" Value="OpenSansRegular"/>
         <Setter Property="FontSize" Value="14" />
-        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource TestuOsagarriArgia}, Dark={StaticResource TestuOsagarriIluna}}" />
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
         <Setter Property="VisualStateManager.VisualStateGroups">
@@ -109,12 +120,13 @@
         </Setter>
     </Style>
 
+    <!-- Testu-eremuek kolore kontrastatuak eta gutxieneko altuera erabiltzen dituzte. -->
     <Style TargetType="Entry">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TestuNagusiArgia}, Dark={StaticResource TestuNagusiIluna}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="FontFamily" Value="OpenSansRegular"/>
         <Setter Property="FontSize" Value="14" />
-        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource TestuOsagarriArgia}, Dark={StaticResource TestuOsagarriIluna}}" />
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>
         <Setter Property="VisualStateManager.VisualStateGroups">
@@ -131,6 +143,7 @@
         </Setter>
     </Style>
 
+    <!-- Irudi-botoien opakutasuna murrizten da desgaituta daudenean. -->
     <Style TargetType="ImageButton">
         <Setter Property="Opacity" Value="1" />
         <Setter Property="BorderColor" Value="Transparent"/>
@@ -153,8 +166,10 @@
         </Setter>
     </Style>
 
-    <Style TargetType="Label">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
+    <!-- Etiketen oinarrizko estiloak testuaren kolorea eta letra-tipoa bateratzen ditu.
+         Estilo izendunek oinarri bera erabiltzen dute informazioaren hierarkia adierazteko. -->
+    <Style TargetType="Label" x:Key="OinarrizkoEtiketa">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TestuNagusiArgia}, Dark={StaticResource TestuNagusiIluna}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="FontFamily" Value="OpenSansRegular" />
         <Setter Property="FontSize" Value="14" />
@@ -172,6 +187,8 @@
         </Setter>
     </Style>
 
+    <Style TargetType="Label" BasedOn="{StaticResource OinarrizkoEtiketa}" />
+
     <Style TargetType="Label" x:Key="Headline">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}" />
         <Setter Property="FontSize" Value="32" />
@@ -186,8 +203,9 @@
         <Setter Property="HorizontalTextAlignment" Value="Center" />
     </Style>
 
+    <!-- Aukera-zerrendek testuaren eta izenburuaren koloreak egokitzen dituzte gaiaren arabera. -->
     <Style TargetType="Picker">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TestuNagusiArgia}, Dark={StaticResource TestuNagusiIluna}}" />
         <Setter Property="TitleColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray200}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="FontFamily" Value="OpenSansRegular"/>
@@ -209,6 +227,7 @@
         </Setter>
     </Style>
 
+    <!-- Aurrerapen-barrak egoera normalaren eta desgaituaren arteko kolorea bereizten du. -->
     <Style TargetType="ProgressBar">
         <Setter Property="ProgressColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
         <Setter Property="VisualStateManager.VisualStateGroups">
@@ -225,9 +244,10 @@
         </Setter>
     </Style>
 
+    <!-- Aukera bakarreko kontrolek gainerako formularioen tamaina eta koloreak mantentzen dituzte. -->
     <Style TargetType="RadioButton">
         <Setter Property="BackgroundColor" Value="Transparent"/>
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TestuNagusiArgia}, Dark={StaticResource TestuNagusiIluna}}" />
         <Setter Property="FontFamily" Value="OpenSansRegular"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="MinimumHeightRequest" Value="44"/>
@@ -246,13 +266,15 @@
         </Setter>
     </Style>
 
+    <!-- Zerrenda eguneratzeko adierazlearen kolorea ezartzen da. -->
     <Style TargetType="RefreshView">
         <Setter Property="RefreshColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray200}}" />
     </Style>
 
+    <!-- Bilaketa-eremuak testua, laguntza-testua eta ezabatzeko botoia bereizten ditu. -->
     <Style TargetType="SearchBar">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
-        <Setter Property="PlaceholderColor" Value="{StaticResource Gray500}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TestuNagusiArgia}, Dark={StaticResource TestuNagusiIluna}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource TestuOsagarriArgia}, Dark={StaticResource TestuOsagarriIluna}}" />
         <Setter Property="CancelButtonColor" Value="{StaticResource Gray500}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="FontFamily" Value="OpenSansRegular" />
@@ -274,9 +296,10 @@
         </Setter>
     </Style>
 
+    <!-- Shell bidezko bilaketak kolore eta letra-tipo berak erabiltzen ditu. -->
     <Style TargetType="SearchHandler">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
-        <Setter Property="PlaceholderColor" Value="{StaticResource Gray500}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TestuNagusiArgia}, Dark={StaticResource TestuNagusiIluna}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource TestuOsagarriArgia}, Dark={StaticResource TestuOsagarriIluna}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="FontFamily" Value="OpenSansRegular" />
         <Setter Property="FontSize" Value="14" />
@@ -295,6 +318,7 @@
         </Setter>
     </Style>
 
+    <!-- Lehendik dauden itzalen konfigurazioa mantentzen da. -->
     <Style TargetType="Shadow">
         <Setter Property="Radius" Value="15" />
         <Setter Property="Opacity" Value="0.5" />
@@ -302,6 +326,7 @@
         <Setter Property="Offset" Value="10,10" />
     </Style>
 
+    <!-- Graduatzailearen ibilbideak eta heldulekua gaiaren eta egoeraren arabera margotzen dira. -->
     <Style TargetType="Slider">
         <Setter Property="MinimumTrackColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
         <Setter Property="MaximumTrackColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}" />
@@ -322,10 +347,12 @@
         </Setter>
     </Style>
 
+    <!-- Lerratze-ekintzen atzeko planoa gaiari egokitzen zaio. -->
     <Style TargetType="SwipeItem">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Black}}" />
     </Style>
 
+    <!-- Etengailuak piztuta, itzalita edo desgaituta dauden bereizteko egoerak erabiltzen ditu. -->
     <Style TargetType="Switch">
         <Setter Property="OnColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
         <Setter Property="ThumbColor" Value="{StaticResource White}" />
@@ -355,8 +382,9 @@
         </Setter>
     </Style>
 
+    <!-- Ordua hautatzeko kontrolak formularioaren tipografia eta egoera desgaitua mantentzen ditu. -->
     <Style TargetType="TimePicker">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TestuNagusiArgia}, Dark={StaticResource TestuNagusiIluna}}" />
         <Setter Property="BackgroundColor" Value="Transparent"/>
         <Setter Property="FontFamily" Value="OpenSansRegular"/>
         <Setter Property="FontSize" Value="14"/>
@@ -376,59 +404,122 @@
         </Setter>
     </Style>
 
-    <!--
-    <Style TargetType="TitleBar">
-        <Setter Property="MinimumHeightRequest" Value="32"/>
-        <Setter Property="VisualStateManager.VisualStateGroups">
-            <VisualStateGroupList>
-                <VisualStateGroup x:Name="TitleActiveStates">
-                    <VisualState x:Name="TitleBarTitleActive">
-                        <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="Transparent" />
-                            <Setter Property="ForegroundColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="TitleBarTitleInactive">
-                        <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Black}}" />
-                            <Setter Property="ForegroundColor" Value="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}" />
-                        </VisualState.Setters>
-                    </VisualState>
-                </VisualStateGroup>
-            </VisualStateGroupList>
-        </Setter>
-    </Style>
-    -->
-
+    <!-- Pantaila guztiek atzeko plano semantiko bera dute, tokiko estilo batek ordezkatzen ez badu. -->
     <Style TargetType="Page" ApplyToDerivedTypes="True">
         <Setter Property="Padding" Value="0"/>
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource OffBlack}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AtzekoPlanoArgia}, Dark={StaticResource AtzekoPlanoIluna}}" />
     </Style>
 
+    <!-- Nabigazio-barraren eta beheko fitxen koloreak aplikazioaren paletarekin bateratzen dira. -->
     <Style TargetType="Shell" ApplyToDerivedTypes="True">
-        <Setter Property="Shell.BackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource OffBlack}}" />
-        <Setter Property="Shell.ForegroundColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource SecondaryDarkText}}" />
-        <Setter Property="Shell.TitleColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource SecondaryDarkText}}" />
+        <Setter Property="Shell.BackgroundColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource OffBlack}}" />
+        <Setter Property="Shell.ForegroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource SecondaryDarkText}}" />
+        <Setter Property="Shell.TitleColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource SecondaryDarkText}}" />
         <Setter Property="Shell.DisabledColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray950}}" />
-        <Setter Property="Shell.UnselectedColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray200}}" />
+        <Setter Property="Shell.UnselectedColor" Value="{AppThemeBinding Light={StaticResource Secondary}, Dark={StaticResource Gray200}}" />
         <Setter Property="Shell.NavBarHasShadow" Value="False" />
         <Setter Property="Shell.TabBarBackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Black}}" />
-        <Setter Property="Shell.TabBarForegroundColor" Value="{AppThemeBinding Light={StaticResource Magenta}, Dark={StaticResource White}}" />
-        <Setter Property="Shell.TabBarTitleColor" Value="{AppThemeBinding Light={StaticResource Magenta}, Dark={StaticResource White}}" />
-        <Setter Property="Shell.TabBarUnselectedColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray200}}" />
+        <Setter Property="Shell.TabBarForegroundColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
+        <Setter Property="Shell.TabBarTitleColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
+        <Setter Property="Shell.TabBarUnselectedColor" Value="{AppThemeBinding Light={StaticResource TestuOsagarriArgia}, Dark={StaticResource Gray200}}" />
     </Style>
 
+    <!-- Nabigazio-orri arrunten barra eta testuen koloreak mantentzen dira. -->
     <Style TargetType="NavigationPage">
         <Setter Property="BarBackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource OffBlack}}" />
         <Setter Property="BarTextColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource White}}" />
         <Setter Property="IconColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource White}}" />
     </Style>
 
+    <!-- Fitxen koloreak definitzen dira Shell erabiltzen ez duten orrietarako. -->
     <Style TargetType="TabbedPage">
         <Setter Property="BarBackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray950}}" />
         <Setter Property="BarTextColor" Value="{AppThemeBinding Light={StaticResource Magenta}, Dark={StaticResource White}}" />
         <Setter Property="UnselectedTabColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray950}}" />
         <Setter Property="SelectedTabColor" Value="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource Gray200}}" />
+    </Style>
+
+
+    <!-- Fitxen eta taulen estilo izendunak. Pantaila bakoitzean Style bidez
+         esleituko dira, ertzak, tarteak eta informazioaren hierarkia bateratzeko. -->
+    <Style TargetType="Border" x:Key="FitxaEstiloa">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource FitxaArgia}, Dark={StaticResource FitxaIluna}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource ErtzArgikoPintzela}, Dark={StaticResource ErtzIlunekoPintzela}}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="EremuEstiloa" BasedOn="{StaticResource FitxaEstiloa}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource EremuArgia}, Dark={StaticResource EremuIluna}}" />
+        <Setter Property="Padding" Value="12" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="TaulaGoiburuEstiloa" BasedOn="{StaticResource EremuEstiloa}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource TaulaGoiburuArgia}, Dark={StaticResource TaulaGoiburuIluna}}" />
+        <Setter Property="Padding" Value="10,8" />
+    </Style>
+
+    <!-- Etiketa izendunek izenburuak, eremuen izenak eta balioak bereizten dituzte.
+         BasedOn erabiliz oinarrizko letra-tipoa eta egoera desgaitua mantentzen dira. -->
+    <Style TargetType="Label" x:Key="PantailaIzenburua" BasedOn="{StaticResource OinarrizkoEtiketa}">
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="FontAttributes" Value="Bold" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="AtalIzenburua" BasedOn="{StaticResource OinarrizkoEtiketa}">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontAttributes" Value="Bold" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="FitxaIzenburua" BasedOn="{StaticResource OinarrizkoEtiketa}">
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontAttributes" Value="Bold" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="EremuEtiketa" BasedOn="{StaticResource OinarrizkoEtiketa}">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TestuOsagarriArgia}, Dark={StaticResource TestuOsagarriIluna}}" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="EremuBalioa" BasedOn="{StaticResource OinarrizkoEtiketa}">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontAttributes" Value="Bold" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="TaulaGoiburukoTestua" BasedOn="{StaticResource OinarrizkoEtiketa}">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="TaulakoTestua" BasedOn="{StaticResource OinarrizkoEtiketa}">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="ZenbatekoNagusia" BasedOn="{StaticResource OinarrizkoEtiketa}">
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="FontAttributes" Value="Bold" />
+    </Style>
+
+    <!-- Ekintza motak kolorez bereizten dira. Botoi guztiek oinarrizko estiloaren
+         tamaina eta VisualStateManager bidezko egoera desgaitua heredatzen dituzte. -->
+    <Style TargetType="Button" x:Key="BaieztapenBotoia" BasedOn="{StaticResource OinarrizkoBotoia}">
+        <Setter Property="BackgroundColor" Value="{StaticResource BaieztapenKolorea}" />
+        <Setter Property="TextColor" Value="{StaticResource White}" />
+    </Style>
+
+    <Style TargetType="Button" x:Key="EzabaketaBotoia" BasedOn="{StaticResource OinarrizkoBotoia}">
+        <Setter Property="BackgroundColor" Value="{StaticResource EzabaketaKolorea}" />
+        <Setter Property="TextColor" Value="{StaticResource White}" />
+    </Style>
+
+    <Style TargetType="Button" x:Key="MantentzeBotoiEstiloa" BasedOn="{StaticResource OinarrizkoBotoia}">
+        <Setter Property="BackgroundColor" Value="{StaticResource MantentzeKolorea}" />
+        <Setter Property="TextColor" Value="{StaticResource White}" />
     </Style>
 
 </ResourceDictionary>

@@ -1,150 +1,296 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ereduak="clr-namespace:I01_14_LurpekoParkingKudeaketa.Ereduak"
              x:Class="I01_14_LurpekoParkingKudeaketa.Pantailak.AdministrazioaPage"
              Title="Administrazioa" Shell.NavBarIsVisible="False"
-             BackgroundColor="#F3F6FA">
-    <Grid Padding="16" RowDefinitions="Auto,*,Auto" RowSpacing="12">
+             BackgroundColor="{AppThemeBinding Light={StaticResource AtzekoPlanoArgia}, Dark={StaticResource AtzekoPlanoIluna}}">
+    <ContentPage.Resources>
+        <!-- Plazen egoerak aparkalekuko kolore semantikoekin erakusten dira. -->
+        <Style x:Key="EgoeraEtiketa" TargetType="Label"
+               BasedOn="{StaticResource TaulakoTestua}">
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+            <Setter Property="HorizontalOptions" Value="Start" />
+            <Setter Property="VerticalOptions" Value="Center" />
 
-        <!-- Pantaila honetako zeregin nagusia plazak taulan ikusi eta kudeatzea da. -->
-        <Label Text="Plazen administrazioa" FontSize="24"
-               FontAttributes="Bold" TextColor="#15263C" />
+            <Style.Triggers>
+                <DataTrigger TargetType="Label" Binding="{Binding Egoera}"
+                             Value="{x:Static ereduak:PlazaEgoera.Libre}">
+                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LibreAtzekoa}, Dark={StaticResource LibreAtzekoIluna}}" />
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LibreTestua}, Dark={StaticResource LibreTestuIluna}}" />
+                </DataTrigger>
 
-        <!-- Zerrenda trinkoa: errenkada asko batera eta korritze independentea. -->
-        <Border Grid.Row="1" Padding="10" BackgroundColor="White"
-                Stroke="#DCE4EC" StrokeShape="RoundRectangle 12">
-            <Grid RowDefinitions="Auto,*" RowSpacing="4">
-                <Grid Padding="10,9" ColumnDefinitions="82,86,2*,1.3*" ColumnSpacing="10"
-                      BackgroundColor="#EDF3F9">
-                    <Label Text="Plaza" FontAttributes="Bold" FontSize="14" TextColor="#334155" />
-                    <Label Grid.Column="1" Text="Solairua" FontAttributes="Bold" FontSize="14" TextColor="#334155" />
-                    <Label Grid.Column="2" Text="Mota" FontAttributes="Bold" FontSize="14" TextColor="#334155" />
-                    <Label Grid.Column="3" Text="Egoera" FontAttributes="Bold" FontSize="14" TextColor="#334155" />
+                <DataTrigger TargetType="Label" Binding="{Binding Egoera}"
+                             Value="{x:Static ereduak:PlazaEgoera.Okupatuta}">
+                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource OkupatutaAtzekoa}, Dark={StaticResource OkupatutaAtzekoIluna}}" />
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OkupatutaTestua}, Dark={StaticResource OkupatutaTestuIluna}}" />
+                </DataTrigger>
+
+                <DataTrigger TargetType="Label" Binding="{Binding Egoera}"
+                             Value="{x:Static ereduak:PlazaEgoera.Erreserbatuta}">
+                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ErreserbatutaAtzekoa}, Dark={StaticResource ErreserbatutaAtzekoIluna}}" />
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ErreserbatutaTestua}, Dark={StaticResource ErreserbatutaTestuIluna}}" />
+                </DataTrigger>
+
+                <DataTrigger TargetType="Label" Binding="{Binding Egoera}"
+                             Value="{x:Static ereduak:PlazaEgoera.MantentzeLanetan}">
+                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource MantentzeLanetanAtzekoa}, Dark={StaticResource MantentzeLanetanAtzekoIluna}}" />
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MantentzeLanetanTestua}, Dark={StaticResource MantentzeLanetanTestuIluna}}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid Padding="18" RowDefinitions="Auto,Auto,*" RowSpacing="8">
+        <VerticalStackLayout Spacing="2">
+            <Label Text="Administrazioa" Style="{StaticResource PantailaIzenburua}" />
+            <Label Text="Aparkalekuaren administrazio-kudeaketa" Style="{StaticResource EremuEtiketa}" />
+        </VerticalStackLayout>
+
+        <!-- Bi atalak orri berean txandakatzen dira, nabigazio nagusia aldatu gabe. -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="6">
+            <Button x:Name="PlazakAtalaBotoia" Text="Plazak" Clicked="PlazakAtalaIreki" FontAttributes="Bold" />
+            <Button x:Name="BezeroakAtalaBotoia" Grid.Column="1" Text="Bezeroak &amp; Ibilgailuak"
+                    Clicked="BezeroakAtalaIreki" />
+        </Grid>
+
+        <!-- Plazen zerrenda eta formularioa; zerrenda bere aldetik korritzen da. -->
+        <Grid x:Name="PlazakSarea" Grid.Row="2" ColumnDefinitions="3*,2*"
+              RowDefinitions="*,0" ColumnSpacing="10" RowSpacing="8">
+            <Border x:Name="PlazaZerrendaPanela" Style="{StaticResource FitxaEstiloa}" Padding="10">
+                <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="5">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Plazen zerrenda" Style="{StaticResource AtalIzenburua}" />
+                        <Label x:Name="PlazaKopurua" Grid.Column="1" Style="{StaticResource EremuEtiketa}" VerticalOptions="Center" />
+                    </Grid>
+                    <SearchBar x:Name="PlazaBilatzailea" Grid.Row="1" Placeholder="Plaza, solairua edo mota..."
+                               TextChanged="PlazaBilaketaAldatuta" />
+                    <Border Grid.Row="2" Style="{StaticResource TaulaGoiburuEstiloa}" Padding="6,4">
+                        <Grid ColumnDefinitions="48,55,*,1.25*" ColumnSpacing="5">
+                            <Label Text="Plaza" Style="{StaticResource TaulaGoiburukoTestua}" />
+                            <Label Grid.Column="1" Text="Solairua" Style="{StaticResource TaulaGoiburukoTestua}" />
+                            <Label Grid.Column="2" Text="Mota" Style="{StaticResource TaulaGoiburukoTestua}" />
+                            <Label Grid.Column="3" Text="Egoera" Style="{StaticResource TaulaGoiburukoTestua}" />
+                        </Grid>
+                    </Border>
+                    <CollectionView x:Name="PlazaZerrenda" Grid.Row="3" SelectionMode="Single"
+                                    SelectionChanged="PlazaHautatua" EmptyView="Ez da plazarik aurkitu.">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="ereduak:Plaza">
+                                <Grid Padding="6,5" Margin="0,0,0,2" MinimumHeightRequest="38"
+                                      ColumnDefinitions="48,55,*,1.25*" ColumnSpacing="5"
+                                      BackgroundColor="{AppThemeBinding Light={StaticResource EremuArgia}, Dark={StaticResource EremuIluna}}">
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroupList>
+                                            <VisualStateGroup x:Name="CommonStates">
+                                                <VisualState x:Name="Normal">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource EremuArgia}, Dark={StaticResource EremuIluna}}" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                                <VisualState x:Name="Selected">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource HautaketaArgia}, Dark={StaticResource HautaketaIluna}}" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                            </VisualStateGroup>
+                                        </VisualStateGroupList>
+                                    </VisualStateManager.VisualStateGroups>
+                                    <Label Text="{Binding Zenbakia}" Style="{StaticResource TaulakoTestua}" FontAttributes="Bold" />
+                                    <Label Grid.Column="1" Text="{Binding Solairua}" Style="{StaticResource TaulakoTestua}" />
+                                    <Label Grid.Column="2" Text="{Binding MotaIzena}" Style="{StaticResource TaulakoTestua}" />
+                                    <Label Grid.Column="3" Text="{Binding EgoeraIzena}" Style="{StaticResource EgoeraEtiketa}" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
                 </Grid>
-                <CollectionView x:Name="PlazaZerrenda" Grid.Row="1" SelectionMode="Single"
-                                SelectionChanged="PlazaHautatua">
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate>
-                            <Grid Padding="10,9" Margin="0,0,0,1" BackgroundColor="#F8FAFD"
-                                  ColumnDefinitions="82,86,2*,1.3*" ColumnSpacing="10">
-                                <VisualStateManager.VisualStateGroups>
-                                    <VisualStateGroupList>
-                                        <VisualStateGroup x:Name="CommonStates">
-                                            <VisualState x:Name="Normal" />
-                                            <VisualState x:Name="Selected">
-                                                <VisualState.Setters>
-                                                    <Setter Property="BackgroundColor" Value="#DCEBFA" />
-                                                </VisualState.Setters>
-                                            </VisualState>
-                                        </VisualStateGroup>
-                                    </VisualStateGroupList>
-                                </VisualStateManager.VisualStateGroups>
+            </Border>
 
-                                <Label Text="{Binding Zenbakia}" FontSize="14" FontAttributes="Bold"
-                                       TextColor="#15263C" VerticalOptions="Center" />
-                                <Label Grid.Column="1" Text="{Binding Solairua}" FontSize="14"
-                                       TextColor="#334155" VerticalOptions="Center" />
-                                <Label Grid.Column="2" Text="{Binding MotaIzena}" FontSize="14"
-                                       TextColor="#334155" VerticalOptions="Center" />
+            <!-- Hautatutako plaza editatzeko eremuak eta ekintzak. -->
+            <Border x:Name="PlazaFormularioPanela" Grid.Column="1" Style="{StaticResource FitxaEstiloa}" Padding="10">
+                <ScrollView>
+                    <VerticalStackLayout Spacing="6">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                            <Label Text="Plaza gehitu edo aldatu" Style="{StaticResource AtalIzenburua}" VerticalOptions="Center" />
+                            <Button Grid.Column="1" Text="Garbitu" Clicked="PlazaFormularioaGarbitu" Padding="8,4" />
+                        </Grid>
+                        <Label Text="Plazaren zenbakia" Style="{StaticResource EremuEtiketa}" />
+                        <Entry x:Name="PlazaZenbakia" Placeholder="P13" />
+                        <Label Text="Solairua" Style="{StaticResource EremuEtiketa}" />
+                        <Entry x:Name="Solairua" Placeholder="-1" />
+                        <Label Text="Mota" Style="{StaticResource EremuEtiketa}" />
+                        <Picker x:Name="PlazaMotaAukera" Title="Mota">
+                            <Picker.Items>
+                                <x:String>Autoa</x:String>
+                                <x:String>Motorra</x:String>
+                                <x:String>Mugikortasun urrikoa</x:String>
+                                <x:String>Elektrikoa</x:String>
+                            </Picker.Items>
+                        </Picker>
+                        <Label Text="Egoera" Style="{StaticResource EremuEtiketa}" />
+                        <Picker x:Name="PlazaEgoeraAukera" Title="Egoera">
+                            <Picker.Items>
+                                <x:String>Libre</x:String>
+                                <x:String>Okupatuta</x:String>
+                                <x:String>Erreserbatuta</x:String>
+                                <x:String>Mantentze-lanetan</x:String>
+                            </Picker.Items>
+                        </Picker>
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="6">
+                            <Button Text="Gehitu" Clicked="PlazaGehitu" Style="{StaticResource BaieztapenBotoia}" />
+                            <Button Grid.Column="1" Text="Aldatu" Clicked="PlazaAldatu" />
+                            <Button Grid.Row="1" Text="Mantentzera" Clicked="MantentzeraJarri" Style="{StaticResource MantentzeBotoiEstiloa}" />
+                            <Button Grid.Row="1" Grid.Column="1" Text="Ezabatu" Clicked="PlazaEzabatu" Style="{StaticResource EzabaketaBotoia}" />
+                        </Grid>
+                        <Label Text="Okupatutako plazak ezin dira ezabatu edo mantentze-lanetan jarri."
+                               Style="{StaticResource EremuEtiketa}" />
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Border>
+        </Grid>
 
-                                <!-- Egoeraren arabera kolore leunak erabiltzen dira. -->
-                                <Label Grid.Column="3"
-                                       Text="{Binding EgoeraIzena}"
-                                       FontSize="13"
-                                       TextColor="#40536D"
-                                       BackgroundColor="#E6EBF2"
-                                       Padding="8,5"
-                                       HorizontalOptions="Start"
-                                       VerticalOptions="Center">
+        <!-- Errenkada bakoitzak ibilgailu bat eta bere jabea lotzen ditu. -->
+        <Grid x:Name="BezeroakSarea" Grid.Row="2" ColumnDefinitions="3*,2*"
+              RowDefinitions="*,0" ColumnSpacing="10" RowSpacing="8" IsVisible="False">
+            <Border x:Name="BezeroZerrendaPanela" Style="{StaticResource FitxaEstiloa}" Padding="10">
+                <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="5">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Bezeroak eta ibilgailuak" Style="{StaticResource AtalIzenburua}" />
+                        <Label x:Name="IbilgailuKopurua" Grid.Column="1" Style="{StaticResource EremuEtiketa}" VerticalOptions="Center" />
+                    </Grid>
+                    <SearchBar x:Name="BezeroBilatzailea" Grid.Row="1" Placeholder="NAN, izena edo matrikula..."
+                               TextChanged="BezeroBilaketaAldatuta" />
+                    <Border Grid.Row="2" Style="{StaticResource TaulaGoiburuEstiloa}" Padding="6,4">
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Label Text="Bezeroa / NAN" Style="{StaticResource TaulaGoiburukoTestua}" />
+                            <Label Grid.Column="1" Text="Matrikula / Ibilgailua" Style="{StaticResource TaulaGoiburukoTestua}" />
+                        </Grid>
+                    </Border>
+                    <CollectionView x:Name="BezeroIbilgailuZerrenda" Grid.Row="3" SelectionMode="Single"
+                                    SelectionChanged="IbilgailuaHautatua" EmptyView="Ez da ibilgailurik aurkitu.">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="ereduak:Ibilgailua">
+                                <Grid Padding="6,4" Margin="0,0,0,2" ColumnDefinitions="*,*" ColumnSpacing="8"
+                                      BackgroundColor="{AppThemeBinding Light={StaticResource EremuArgia}, Dark={StaticResource EremuIluna}}">
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroupList>
+                                            <VisualStateGroup x:Name="CommonStates">
+                                                <VisualState x:Name="Normal">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource EremuArgia}, Dark={StaticResource EremuIluna}}" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                                <VisualState x:Name="Selected">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource HautaketaArgia}, Dark={StaticResource HautaketaIluna}}" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                            </VisualStateGroup>
+                                        </VisualStateGroupList>
+                                    </VisualStateManager.VisualStateGroups>
+                                    <VerticalStackLayout Spacing="0" VerticalOptions="Center">
+                                        <Label Text="{Binding Jabea.IzenOsoa}" Style="{StaticResource TaulakoTestua}" FontAttributes="Bold" />
+                                        <Label Text="{Binding Jabea.Nan}" Style="{StaticResource EremuEtiketa}" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                                        <Label Text="{Binding Matrikula}" Style="{StaticResource TaulakoTestua}" FontAttributes="Bold" />
+                                        <Label Style="{StaticResource EremuEtiketa}">
+                                            <Label.Text>
+                                                <MultiBinding StringFormat="{}{0} {1}">
+                                                    <Binding Path="Marka" />
+                                                    <Binding Path="Modeloa" />
+                                                </MultiBinding>
+                                            </Label.Text>
+                                        </Label>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
 
-                                    <Label.Triggers>
-                                        <DataTrigger TargetType="Label"
-                                                     Binding="{Binding EgoeraIzena}"
-                                                     Value="Libre">
-                                            <Setter Property="BackgroundColor" Value="#E2F3E9" />
-                                            <Setter Property="TextColor" Value="#235C40" />
-                                        </DataTrigger>
-
-                                        <DataTrigger TargetType="Label"
-                                                     Binding="{Binding EgoeraIzena}"
-                                                     Value="Okupatuta">
-                                            <Setter Property="BackgroundColor" Value="#FBE5E7" />
-                                            <Setter Property="TextColor" Value="#943B45" />
-                                        </DataTrigger>
-
-                                        <DataTrigger TargetType="Label"
-                                                     Binding="{Binding EgoeraIzena}"
-                                                     Value="Erreserbatuta">
-                                            <Setter Property="BackgroundColor" Value="#FFF0D6" />
-                                            <Setter Property="TextColor" Value="#865D20" />
-                                        </DataTrigger>
-
-                                        <DataTrigger TargetType="Label"
-                                                     Binding="{Binding EgoeraIzena}"
-                                                     Value="Mantentze-lanetan">
-                                            <Setter Property="BackgroundColor" Value="#E6EBF2" />
-                                            <Setter Property="TextColor" Value="#40536D" />
-                                        </DataTrigger>
-                                    </Label.Triggers>
-                                </Label>
+            <!-- Bezeroaren eta ibilgailuaren datuak zuzenean editatzeko formularioa. -->
+            <Border x:Name="BezeroFormularioPanela" Grid.Column="1" Style="{StaticResource FitxaEstiloa}" Padding="10">
+                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="4">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                        <VerticalStackLayout Spacing="0" VerticalOptions="Center">
+                            <Label Text="Bezeroa eta ibilgailua" Style="{StaticResource AtalIzenburua}" />
+                            <Label x:Name="FormularioModua" Style="{StaticResource EremuEtiketa}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="Garbitu" Clicked="BezeroFormularioaGarbitu" Padding="8,4" />
+                    </Grid>
+                    <!-- Altuera txikietan eremuak korritu daitezke; ekintza-botoiak beti ikusgai daude. -->
+                    <ScrollView Grid.Row="1">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Bezeroaren datuak" Style="{StaticResource AtalIzenburua}" />
+                            <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="2">
+                                <VerticalStackLayout Spacing="0">
+                                    <Label Text="NAN" Style="{StaticResource EremuEtiketa}" />
+                                    <Entry x:Name="Nan" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="0">
+                                    <Label Text="Izena" Style="{StaticResource EremuEtiketa}" />
+                                    <Entry x:Name="BezeroIzena" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="2" Spacing="0">
+                                    <Label Text="Abizenak" Style="{StaticResource EremuEtiketa}" />
+                                    <Entry x:Name="Abizenak" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Row="1" Spacing="0">
+                                    <Label Text="Telefonoa" Style="{StaticResource EremuEtiketa}" />
+                                    <Entry x:Name="Telefonoa" Keyboard="Telephone" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Spacing="0">
+                                    <Label Text="Emaila" Style="{StaticResource EremuEtiketa}" />
+                                    <Entry x:Name="Emaila" Keyboard="Email" />
+                                </VerticalStackLayout>
                             </Grid>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
-            </Grid>
-        </Border>
-
-        <!-- Hautatutako plaza editatzeko formularioa eta ekintzak. -->
-        <Border Grid.Row="2" Padding="14" BackgroundColor="White" Stroke="#DCE4EC"
-                StrokeShape="RoundRectangle 12">
-            <VerticalStackLayout Spacing="9">
-                <Label Text="Plaza gehitu edo aldatu" FontSize="18"
-                       FontAttributes="Bold" TextColor="#15263C" />
-
-                <!-- Zenbakia, solairua, mota eta egoera. -->
-                <Grid x:Name="FormularioEremuak" ColumnDefinitions="*,*,*,*"
-                      RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
-                    <Entry x:Name="PlazaZenbakia" Placeholder="P13" FontSize="15"
-                           PlaceholderColor="#60738B" />
-                    <Entry x:Name="Solairua" Grid.Column="1" Placeholder="-1"
-                           Keyboard="Numeric" FontSize="15" PlaceholderColor="#60738B" />
-                    <Picker x:Name="PlazaMotaAukera" Grid.Column="2" Title="Mota" FontSize="15">
-                        <Picker.Items>
-                            <x:String>Autoa</x:String>
-                            <x:String>Motorra</x:String>
-                            <x:String>Mugikortasun urrikoa</x:String>
-                            <x:String>Elektrikoa</x:String>
-                        </Picker.Items>
-                    </Picker>
-                    <Picker x:Name="PlazaEgoeraAukera" Grid.Column="3" Title="Egoera" FontSize="15">
-                        <Picker.Items>
-                            <x:String>Libre</x:String>
-                            <x:String>Okupatuta</x:String>
-                            <x:String>Erreserbatuta</x:String>
-                            <x:String>Mantentze-lanetan</x:String>
-                        </Picker.Items>
-                    </Picker>
+                            <Label Text="Ibilgailuaren datuak" Style="{StaticResource AtalIzenburua}" />
+                            <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="2">
+                                <VerticalStackLayout Spacing="0">
+                                    <Label Text="Matrikula" Style="{StaticResource EremuEtiketa}" />
+                                    <Entry x:Name="Matrikula" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="0">
+                                    <Label Text="Marka" Style="{StaticResource EremuEtiketa}" />
+                                    <Entry x:Name="Marka" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="2" Spacing="0">
+                                    <Label Text="Modeloa" Style="{StaticResource EremuEtiketa}" />
+                                    <Entry x:Name="Modeloa" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Row="1" Spacing="0">
+                                    <Label Text="Kolorea" Style="{StaticResource EremuEtiketa}" />
+                                    <Entry x:Name="Kolorea" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="0">
+                                    <Label Text="Mota" Style="{StaticResource EremuEtiketa}" />
+                                    <Picker x:Name="IbilgailuMotaAukera" />
+                                </VerticalStackLayout>
+                                <Grid Grid.Row="1" Grid.Column="2" ColumnDefinitions="Auto,*" VerticalOptions="End">
+                                    <CheckBox x:Name="Elektrikoa" />
+                                    <Label Grid.Column="1" Text="Elektrikoa" Style="{StaticResource EremuEtiketa}" VerticalOptions="Center" />
+                                </Grid>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                    <!-- Hiru ekintza nagusiek hautapenaren araberako eragiketak egiten dituzte. -->
+                    <VerticalStackLayout Grid.Row="2" Spacing="4">
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                            <Button Text="Gehitu" Clicked="BezeroIbilgailuaGehitu" Style="{StaticResource BaieztapenBotoia}" Padding="4,4" />
+                            <Button x:Name="BezeroIbilgailuaAldatuBotoia" Grid.Column="1" Text="Aldatu" Clicked="BezeroIbilgailuaAldatu" Padding="4,4" />
+                            <Button x:Name="BezeroIbilgailuaEzabatuBotoia" Grid.Column="2" Text="Ezabatu" Clicked="BezeroIbilgailuaEzabatu" Style="{StaticResource EzabaketaBotoia}" Padding="4,4" />
+                        </Grid>
+                        <Label Text="Bajak historikoa mantentzen du. Aparkatutako ibilgailuak ezin dira ezabatu."
+                               Style="{StaticResource EremuEtiketa}" />
+                    </VerticalStackLayout>
                 </Grid>
-
-                <!-- Operazioak kudeatzaileak baliozkotzen ditu; ezabatzeko baieztapena eskatzen da. -->
-                <Grid x:Name="EkintzaBotoiak" ColumnDefinitions="*,*,*,*"
-                      RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
-                    <!-- Berdea: plaza berria gehitzeko. -->
-                    <Button x:Name="GehituBotoia" Text="Gehitu" Clicked="PlazaGehitu"
-                            BackgroundColor="#23845B" TextColor="White" />
-
-                    <!-- Urdina: hautatutako plaza aldatzeko. -->
-                    <Button x:Name="AldatuBotoia" Grid.Column="1" Text="Aldatu" Clicked="PlazaAldatu"
-                            BackgroundColor="#1F5586" TextColor="White" />
-
-                    <Button x:Name="MantentzeBotoia" Grid.Column="2" Text="Mantentzera"
-                            Clicked="MantentzeraJarri" BackgroundColor="#52677F" TextColor="White" />
-                    <Button x:Name="EzabatuBotoia" Grid.Column="3" Text="Ezabatu" Clicked="PlazaEzabatu"
-                            BackgroundColor="#8B2A34" TextColor="White" />
-                </Grid>
-                <Label Text="Okupatutako plazak ezin dira ezabatu edo mantentze-lanetan jarri."
-                       FontSize="13" TextColor="#52677F" />
-            </VerticalStackLayout>
-        </Border>
+            </Border>
+        </Grid>
     </Grid>
 </ContentPage>
